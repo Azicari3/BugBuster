@@ -1,0 +1,1 @@
+menu_range = lambda input, min_range, max_range: min_range <= input <= max_range
