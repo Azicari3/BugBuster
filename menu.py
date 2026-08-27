@@ -25,3 +25,19 @@ def main_menu():
     while not validations.menu_range(menu_choice,1,7):
         print("Seleccione una opción existente porfavor")
         menu_choice = int(input())
+
+
+    if menu_choice == 1:
+        print()
+    if menu_choice == 2:
+        print()        
+    if menu_choice == 3:
+        print()
+    if menu_choice == 1:
+        print()
+    if menu_choice == 2: 
+        print()      
+    if menu_choice == 3:
+        print()
+    if menu_choice == 3:
+        print()
