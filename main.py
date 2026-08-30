@@ -1,5 +1,5 @@
 
-menu_range = lambda valor, min_range, max_range: min_range <= valor <= max_range
+from validations import menu_range
 
 def buscar_cliente(baseDeDatos):
     """
