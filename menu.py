@@ -1,4 +1,5 @@
 import validations
+import functions as f 
 def menu_art(): 
 
     print(r"""
@@ -33,11 +34,11 @@ def main_menu():
         print()        
     if menu_choice == 3:
         print()
-    if menu_choice == 1:
+    if menu_choice == 4:
         print()
-    if menu_choice == 2: 
-        print()      
-    if menu_choice == 3:
+    if menu_choice == 5: 
+        f.client_ranking()     
+    if menu_choice == 6:
         print()
-    if menu_choice == 3:
+    if menu_choice == 7:
         print()
