@@ -1,9 +1,9 @@
-
-from validations import menu_range
+import re
+from validations import menu_range, validar_telefono
 
 def buscar_cliente(baseDeDatos):
     """
-    Objetivo: Buscar un cliente por calle/piso/dpto, por barrio o por monto exacto, con opción de agregar servicios.
+    Objetivo: Buscar un cliente por calle/piso/dpto, barrio, monto exacto o teléfono, con opción de agregar servicios.
     Entrada: baseDeDatos — lista principal donde se almacenan todos los registros.
     Salida: ninguno
     """
@@ -16,13 +16,14 @@ def buscar_cliente(baseDeDatos):
         print("1. Buscar por Calle, Piso y Dpto (Permite agregar servicios)")
         print("2. Buscar por Barrio")
         print("3. Buscar por Monto exacto")
+        print("4. Buscar por Teléfono")
         print("0. Volver al menú principal")
         
-        opcion = input("Seleccione una opción (0-3): ")
+        opcion = input("Seleccione una opción (0-4): ")
         
-        while not (opcion.isdigit() and menu_range(int(opcion), 0, 3)):
-            print("Opción inválida. Ingresá 0, 1, 2 o 3.")
-            opcion = input("Seleccione una opción (0-3): ")
+        while not (opcion.isdigit() and menu_range(int(opcion), 0, 4)):
+            print("Opción inválida. Ingresá un número del 0 al 4.")
+            opcion = input("Seleccione una opción (0-4): ")
 
         opcion = int(opcion)
 
@@ -31,17 +32,28 @@ def buscar_cliente(baseDeDatos):
             
         elif opcion == 1:
             calle_buscada = input("Calle: ").title()
-            piso_buscado = input("Piso: ").upper()
-            dpto_buscado = input("Departamento: ").upper()
+            while calle_buscada == "":
+                print("La calle no puede estar vacía.")
+                calle_buscada = input("Calle: ").title()
+            
+            piso_buscado = input("Piso (Ej: PB o número): ").upper()
+            while not re.match(r"^(PB|\d{1,2})$", piso_buscado):
+                print("Formato de piso inválido.")
+                piso_buscado = input("Piso (Ej: PB o número): ").upper()
+
+            dpto_buscado = input("Departamento (Ej: A o B): ").upper()
+            while not re.match(r"^[A-Z]{1,2}$", dpto_buscado):
+                print("Formato de departamento inválido.")
+                dpto_buscado = input("Departamento (Ej: A o B): ").upper()
             
             encontrado = False
 
             for cliente in baseDeDatos:
-                if cliente[1] == calle_buscada and cliente[2] == piso_buscado and cliente[3] == dpto_buscado:
+                if cliente[2] == calle_buscada and cliente[3] == piso_buscado and cliente[4] == dpto_buscado:
                     encontrado = True
-                    print(f"\nCliente: {cliente[1]} | Piso: {cliente[2]} | Dpto: {cliente[3]}")
-                    print(f"Tratamientos actuales: {cliente[5]}")
-                    print(f"Total a cobrar: ${cliente[6]}")
+                    print(f"\nCalle: {cliente[2]} | Piso: {cliente[3]} | Dpto: {cliente[4]}")
+                    print(f"Tratamientos actuales: {cliente[6]}")
+                    print(f"Total a cobrar: ${cliente[7]:,.0f}")
 
                     agregar = input("\n¿Desea agregar un nuevo servicio? (S/N): ").upper()
                     while agregar != "S" and agregar != "N":
@@ -57,7 +69,6 @@ def buscar_cliente(baseDeDatos):
                         print("  5 - Todos      ($30.000/depto)")
                         
                         opcion_tratamiento = input("Seleccione una opción (1-5): ")
-                        
                         
                         while not (opcion_tratamiento.isdigit() and menu_range(int(opcion_tratamiento), 1, 5)):
                             print("Opción inválida. Ingresá un número del 1 al 5.")
@@ -81,17 +92,17 @@ def buscar_cliente(baseDeDatos):
                             tratamiento = "Todos"
                             precio_base = 30000
 
-                        if cliente[4] == "Trimestral":
+                        if cliente[5] == "Trimestral":
                             precio_base = precio_base * 0.90
 
-                        cliente[5].append(tratamiento)
-                        cliente[6] += precio_base
+                        cliente[6].append(tratamiento)
+                        cliente[7] += precio_base
 
-                        if cliente[6] >= 25000:
-                            cliente[7] = True
+                        if cliente[7] >= 25000:
+                            cliente[8] = True
                             print("*** ¡Por este monto el cliente ahora es Premium! ***")
 
-                        print(f"\n¡Servicio agregado! Nuevo total a cobrar: ${cliente[6]}")
+                        print(f"\n¡Servicio agregado! Nuevo total a cobrar: ${cliente[7]:,.0f}")
                     break
 
             if not encontrado:
@@ -101,11 +112,11 @@ def buscar_cliente(baseDeDatos):
             barrio_buscado = input("Ingrese el Barrio a buscar: ").title()
             print("\nResultados:")
             
-            resultados_barrio = list(filter(lambda cliente: cliente[0] == barrio_buscado, baseDeDatos))
+            resultados_barrio = list(filter(lambda cliente: cliente[1] == barrio_buscado, baseDeDatos))
 
             if len(resultados_barrio) > 0:
                 for cliente in resultados_barrio:
-                    print(f"- Calle: {cliente[1]} | Piso: {cliente[2]} | Dpto: {cliente[3]} | Total: ${cliente[6]}")
+                    print(f"- Calle: {cliente[2]} | Piso: {cliente[3]} | Dpto: {cliente[4]} | Total: ${cliente[7]:,.0f}")
             else:
                 print("No se encontraron clientes en ese barrio.")
 
@@ -113,10 +124,25 @@ def buscar_cliente(baseDeDatos):
             monto_buscado = float(input("Ingrese el monto a buscar: $"))
             print("\nResultados:")
             
-            resultados_monto = list(filter(lambda cliente: int(cliente[6]) == int(monto_buscado), baseDeDatos))
+            resultados_monto = list(filter(lambda cliente: int(cliente[7]) == int(monto_buscado), baseDeDatos))
 
             if len(resultados_monto) > 0:
                 for cliente in resultados_monto:
-                    print(f"- Barrio: {cliente[0]} | Cliente: {cliente[1]} | Piso: {cliente[2]} | Dpto: {cliente[3]} | Total: ${cliente[6]}")
+                    print(f"- Barrio: {cliente[1]} | Calle: {cliente[2]} | Piso: {cliente[3]} | Dpto: {cliente[4]} | Total: ${cliente[7]:,.0f}")
             else:
-                print("No se encontraron clientes con ese monto.")  
+                print("No se encontraron clientes con ese monto.")
+
+        elif opcion == 4:
+            telefono_buscado = input("Ingrese el teléfono a buscar (10 dígitos): ")
+            while not validar_telefono(telefono_buscado):
+                print("Formato inválido. Deben ser exactamente 10 números.")
+                telefono_buscado = input("Ingrese el teléfono a buscar (10 dígitos): ")
+            
+            print("\nResultados:")
+            resultados_telefono = list(filter(lambda cliente: cliente[0] == telefono_buscado, baseDeDatos))
+
+            if len(resultados_telefono) > 0:
+                for cliente in resultados_telefono:
+                    print(f"- Teléfono: {cliente[0]} | Barrio: {cliente[1]} | Calle: {cliente[2]} | Piso: {cliente[3]} | Dpto: {cliente[4]} | Total: ${cliente[7]:,.0f}")
+            else:
+                print("No se encontró ningún cliente con ese teléfono.")
