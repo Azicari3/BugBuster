@@ -316,7 +316,7 @@ def contarTratamientos(baseDeDatos):
     Entrada: baseDeDatos — lista de registros del sistema.
     Salida: cantidad total de tratamientos aplicados.
     """
-    cantidades = list(map(lambda registro: len(registro[5]), baseDeDatos))
+    cantidades = list(map(lambda registro: len(registro[6]), baseDeDatos))
     return calcularTotal(cantidades)
 
 
@@ -411,7 +411,7 @@ def filtrarPorCobro(baseDeDatos, importe):
     Entrada: baseDeDatos — lista de registros del sistema; importe — monto a buscar.
     Salida: lista nueva con los registros que cobraron ese importe.
     """
-    return list(filter(lambda registro: registro[6] == importe, baseDeDatos))
+    return list(filter(lambda registro: registro[7] == importe, baseDeDatos))
 
 
 def mostrarDirecciones(registros):
@@ -421,7 +421,7 @@ def mostrarDirecciones(registros):
     Salida: ninguno
     """
     for registro in registros:
-        print(f"    {registro[1]} | Piso {registro[2]} | Dpto {registro[3]} | Barrio: {registro[0]} | Contrato: {registro[4]}")
+        print(f"    {registro[2]} | Piso {registro[3]} | Dpto {registro[4]} | Barrio: {registro[1]} | Contrato: {registro[5]}")
 
 
 def verExtremos(baseDeDatos):
