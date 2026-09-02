@@ -18,3 +18,4 @@ def client_ranking(baseDeDatos):
         for cliente in (ranking):
             p =  "Si" if cliente[7] == True  else  "No"
             print (f" {contador}  Barrio {cliente[0]}, Calle {cliente[1]}, Piso {cliente[2]}, Dpto {cliente[3]}, Contrato {cliente[4]}, Servicios: {cliente[5]}|  ${cliente[6]}, Premium: {p} ")
+            contador += 1
