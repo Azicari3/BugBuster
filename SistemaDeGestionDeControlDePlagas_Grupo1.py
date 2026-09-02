@@ -1,3 +1,6 @@
+from functools import reduce
+
+
 def registrarClientes(baseDeDatos):
     """
     Objetivo: Solicitar los datos de ubicación, tipo de contrato y tratamientos para uno o varios departamentos,
@@ -94,9 +97,85 @@ def registrarClientes(baseDeDatos):
             print("*** ¡Servicio clasificado como Premium! ***")
 
 
+def obtenerCobros(baseDeDatos):
+    """
+    Objetivo: Armar una lista nueva con el importe cobrado en cada registro, sin modificar la base de datos.
+    Entrada: baseDeDatos — lista de registros del sistema.
+    Salida: lista con los importes cobrados a cada departamento.
+    """
+    return list(map(lambda registro: registro[6], baseDeDatos))
+
+
+def calcularTotal(cobros):
+    """
+    Objetivo: Sumar todos los importes de una lista de cobros.
+    Entrada: cobros — lista de importes.
+    Salida: la suma de los importes. Devuelve 0 si la lista está vacía.
+    """
+    if len(cobros) == 0:
+        return 0
+    return reduce(lambda acumulado, cobro: acumulado + cobro, cobros)
+
+
+def calcularPromedio(cobros):
+    """
+    Objetivo: Calcular el promedio de una lista de cobros.
+    Entrada: cobros — lista de importes.
+    Salida: el promedio de los importes. Devuelve 0 si la lista está vacía.
+    """
+    if len(cobros) == 0:
+        return 0
+    return calcularTotal(cobros) / len(cobros)
+
+
+def contarTratamientos(baseDeDatos):
+    """
+    Objetivo: Contar cuántos tratamientos se aplicaron en total entre todos los departamentos.
+    Entrada: baseDeDatos — lista de registros del sistema.
+    Salida: cantidad total de tratamientos aplicados.
+    """
+    cantidades = list(map(lambda registro: len(registro[5]), baseDeDatos))
+    return calcularTotal(cantidades)
+
+
+def filtrarPorContrato(baseDeDatos, contrato):
+    """
+    Objetivo: Separar los registros que corresponden a un tipo de contrato.
+    Entrada: baseDeDatos — lista de registros del sistema; contrato — "Trimestral" o "Puntual".
+    Salida: lista nueva con los registros de ese contrato.
+    """
+    return list(filter(lambda registro: registro[4] == contrato, baseDeDatos))
+
+
+def filtrarPremium(baseDeDatos):
+    """
+    Objetivo: Separar los registros que quedaron clasificados como Premium.
+    Entrada: baseDeDatos — lista de registros del sistema.
+    Salida: lista nueva con los registros Premium.
+    """
+    return list(filter(lambda registro: registro[7] == True, baseDeDatos))
+
+
+def mostrarResumenContrato(baseDeDatos, contrato):
+    """
+    Objetivo: Mostrar la cantidad de servicios, el total y el promedio cobrado para un tipo de contrato.
+    Entrada: baseDeDatos — lista de registros del sistema; contrato — "Trimestral" o "Puntual".
+    Salida: ninguno
+    """
+    registros = filtrarPorContrato(baseDeDatos, contrato)
+    cobros = obtenerCobros(registros)
+
+    if len(cobros) == 0:
+        print(f"  {contrato}: sin servicios registrados")
+    else:
+        total = calcularTotal(cobros)
+        promedio = calcularPromedio(cobros)
+        print(f"  {contrato}: {len(cobros)} servicios | Total: ${total:,.0f} | Promedio: ${promedio:,.0f}")
+
+
 def verEstadisticas(baseDeDatos):
     """
-    Objetivo: Calcular y mostrar la recaudación total y el promedio de cobro por departamento del día.
+    Objetivo: Mostrar los totales y promedios cobrados en el día, con el desglose por tipo de contrato y por clientes Premium.
     Entrada: baseDeDatos — lista principal donde se almacenan todos los registros.
     Salida: ninguno
     """
@@ -104,25 +183,68 @@ def verEstadisticas(baseDeDatos):
         print("No hay registros cargados.")
         return
 
-    contador = 0
-    acumulador = 0
-
-    for cliente in baseDeDatos:
-        acumulador += cliente[6]
-        contador += 1
-
-    promedio = acumulador / contador
+    cobros = obtenerCobros(baseDeDatos)
+    cantidad = len(cobros)
+    recaudacion = calcularTotal(cobros)
+    promedio = calcularPromedio(cobros)
+    tratamientos = contarTratamientos(baseDeDatos)
 
     print("\n--- ESTADÍSTICAS DEL DÍA ---")
-    print(f"Total de servicios registrados: {contador}")
-    print(f"Recaudación total:              ${acumulador:,.0f}")
-    print(f"Promedio por departamento:      ${promedio:,.0f}")
+    print(f"Servicios registrados:      {cantidad}")
+    print(f"Tratamientos aplicados:     {tratamientos}")
+    print(f"Tratamientos por servicio:  {tratamientos / cantidad:.2f}")
+    print(f"Recaudación total:          ${recaudacion:,.0f}")
+    print(f"Promedio por departamento:  ${promedio:,.0f}")
 
+    print("\nDesglose por tipo de contrato:")
+    mostrarResumenContrato(baseDeDatos, "Trimestral")
+    mostrarResumenContrato(baseDeDatos, "Puntual")
+
+    print("\nClientes Premium:")
+    registrosPremium = filtrarPremium(baseDeDatos)
+    if len(registrosPremium) == 0:
+        print("  Todavía no hay servicios clasificados como Premium.")
+    else:
+        cobrosPremium = obtenerCobros(registrosPremium)
+        totalPremium = calcularTotal(cobrosPremium)
+        porcentajeCantidad = len(registrosPremium) * 100 / cantidad
+        porcentajeRecaudacion = totalPremium * 100 / recaudacion
+        print(f"  Cantidad:            {len(registrosPremium)} de {cantidad} ({porcentajeCantidad:.1f}% de los servicios)")
+        print(f"  Recaudación Premium: ${totalPremium:,.0f} ({porcentajeRecaudacion:.1f}% de la recaudación)")
+        print(f"  Promedio Premium:    ${calcularPromedio(cobrosPremium):,.0f}")
+
+
+def buscarExtremos(cobros):
+    """
+    Objetivo: Obtener el importe más alto y el más bajo de una lista de cobros.
+    Entrada: cobros — lista de importes.
+    Salida: dos valores, el importe máximo y el importe mínimo.
+    """
+    return max(cobros), min(cobros)
+
+
+def filtrarPorCobro(baseDeDatos, importe):
+    """
+    Objetivo: Buscar todos los registros cuyo cobro coincida con un importe dado.
+    Entrada: baseDeDatos — lista de registros del sistema; importe — monto a buscar.
+    Salida: lista nueva con los registros que cobraron ese importe.
+    """
+    return list(filter(lambda registro: registro[6] == importe, baseDeDatos))
+
+
+def mostrarDirecciones(registros):
+    """
+    Objetivo: Mostrar la dirección y el contrato de cada registro de una lista.
+    Entrada: registros — lista de registros a mostrar.
+    Salida: ninguno
+    """
+    for registro in registros:
+        print(f"    {registro[1]} | Piso {registro[2]} | Dpto {registro[3]} | Barrio: {registro[0]} | Contrato: {registro[4]}")
 
 
 def verExtremos(baseDeDatos):
     """
-    Objetivo: Encontrar y mostrar el departamento con el mayor y el menor pago registrado.
+    Objetivo: Mostrar el mayor y el menor cobro del día junto con todos los departamentos que alcanzaron esos importes.
     Entrada: baseDeDatos — lista principal donde se almacenan todos los registros.
     Salida: ninguno
     """
@@ -130,21 +252,24 @@ def verExtremos(baseDeDatos):
         print("No hay registros cargados.")
         return
 
-    precioMax = baseDeDatos[0][6]
-    registroMax = baseDeDatos[0]
-    precioMin = baseDeDatos[0][6]
-    registroMin = baseDeDatos[0]
+    cobros = obtenerCobros(baseDeDatos)
+    cobroMaximo, cobroMinimo = buscarExtremos(cobros)
 
-    for i in range(1, len(baseDeDatos)):
-        if baseDeDatos[i][6] > precioMax:
-            precioMax = baseDeDatos[i][6]
-            registroMax = baseDeDatos[i]
-        if baseDeDatos[i][6] < precioMin:
-            precioMin = baseDeDatos[i][6]
-            registroMin = baseDeDatos[i]
+    print("\n--- COBROS EXTREMOS DEL DÍA ---")
 
-    print(f"Mayor pago: {registroMax[1]} Piso {registroMax[2]} Dpto {registroMax[3]} — ${precioMax:,.0f}")
-    print(f"Menor pago: {registroMin[1]} Piso {registroMin[2]} Dpto {registroMin[3]} — ${precioMin:,.0f}")
+    registrosMaximo = filtrarPorCobro(baseDeDatos, cobroMaximo)
+    print(f"Mayor cobro: ${cobroMaximo:,.0f}")
+    mostrarDirecciones(registrosMaximo)
+    if len(registrosMaximo) > 1:
+        print(f"    ({len(registrosMaximo)} departamentos empatados en el mayor cobro)")
+
+    registrosMinimo = filtrarPorCobro(baseDeDatos, cobroMinimo)
+    print(f"\nMenor cobro: ${cobroMinimo:,.0f}")
+    mostrarDirecciones(registrosMinimo)
+    if len(registrosMinimo) > 1:
+        print(f"    ({len(registrosMinimo)} departamentos empatados en el menor cobro)")
+
+    print(f"\nDiferencia entre el mayor y el menor: ${cobroMaximo - cobroMinimo:,.0f}")
 
 
 def buscar_cliente(baseDeDatos):
