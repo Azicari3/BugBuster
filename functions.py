@@ -157,7 +157,7 @@ def buscar_cliente(baseDeDatos):
         
         opcion = input("Seleccione una opción (0-4): ")
         
-        while not (opcion.isdigit() and menu_range(int(opcion), 0, 4)):
+        while not (opcion.isdigit()) and menu_range(int (0, opcion, 4)):
             print("Opción inválida. Ingresá un número del 0 al 4.")
             opcion = input("Seleccione una opción (0-4): ")
 
@@ -206,7 +206,7 @@ def buscar_cliente(baseDeDatos):
                         
                         opcion_tratamiento = input("Seleccione una opción (1-5): ")
                         
-                        while not (opcion_tratamiento.isdigit() and menu_range(int(opcion_tratamiento), 1, 5)):
+                        while not (opcion_tratamiento.isdigit() and menu_range(1,int(opcion_tratamiento), 5)):
                             print("Opción inválida. Ingresá un número del 1 al 5.")
                             opcion_tratamiento = input("Seleccione una opción (1-5): ")
                             

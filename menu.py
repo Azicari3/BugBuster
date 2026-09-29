@@ -28,7 +28,7 @@ def main_menu():
         menu_choice = input()
         if menu_choice.isdigit():
             choice = int(menu_choice)
-            if validations.menu_range(choice,1,7):
+            if validations.menu_range(1,choice,7):
 
                 if choice == 1:
                     f.registrarClientes(baseDeDatos)
