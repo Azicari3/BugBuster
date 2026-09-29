@@ -1,6 +1,10 @@
 import menu as m
 import time as t
 from functools import reduce
+from validations import menu_range
+from validations import validar_telefono
+import re
+
 def client_ranking(baseDeDatos):
     '''Objetivo: Ordenar los registros de mayor a menor por precio acumulado y mostrar el ranking.
     Entrada: baseDeDatos — lista principal donde se almacenan todos los registros.
@@ -24,7 +28,7 @@ def client_ranking(baseDeDatos):
 
 
 
-from validations import validar_telefono
+
 def calcular_precio_final(precio_base, contrato):
     """
     Objetivo: Retornar el precio modificado segun el tipo de contrato.
@@ -131,8 +135,7 @@ def registrarClientes(baseDeDatos):
         if cliente_premium:
             print("*** ¡Servicio clasificado como Premium! ***")
 
-import re
-from validations import menu_range, validar_telefono
+
 
 def buscar_cliente(baseDeDatos):
     """
