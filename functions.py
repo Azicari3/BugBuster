@@ -1,5 +1,9 @@
 import menu as m
 import time as t
+from functools import reduce
+from validations import menu_range
+from validations import validar_telefono
+import re
 def client_ranking(baseDeDatos):
     '''Objetivo: Ordenar los registros de mayor a menor por precio acumulado y mostrar el ranking.
     Entrada: baseDeDatos — lista principal donde se almacenan todos los registros.
