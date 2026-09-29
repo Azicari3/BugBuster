@@ -1,13 +1,12 @@
 import menu as m
 import time as t
-from functools import reduce
 def client_ranking(baseDeDatos):
     '''Objetivo: Ordenar los registros de mayor a menor por precio acumulado y mostrar el ranking.
     Entrada: baseDeDatos — lista principal donde se almacenan todos los registros.
      '''
     if len(baseDeDatos) == 0:
         print("No hay registros de clientes, volviendo al menu principal....")
-        t.sleep(2)
+  
         return  m.menu_art(), m.main_menu(), 
     else:
         ranking = sorted(baseDeDatos, key = lambda cliente: cliente[7], reverse= True)
@@ -22,7 +21,9 @@ def client_ranking(baseDeDatos):
             contador += 1
 
 
-from validations import validar_telefono
+
+
+
 def calcular_precio_final(precio_base, contrato):
     """
     Objetivo: Retornar el precio modificado segun el tipo de contrato.
@@ -129,8 +130,7 @@ def registrarClientes(baseDeDatos):
         if cliente_premium:
             print("*** ¡Servicio clasificado como Premium! ***")
 
-import re
-from validations import menu_range, validar_telefono
+
 
 def buscar_cliente(baseDeDatos):
     """
@@ -152,7 +152,7 @@ def buscar_cliente(baseDeDatos):
         
         opcion = input("Seleccione una opción (0-4): ")
         
-        while not (opcion.isdigit() and menu_range(int(opcion), 0, 4)):
+        while not (opcion.isdigit()) and menu_range(int (0, opcion, 4)):
             print("Opción inválida. Ingresá un número del 0 al 4.")
             opcion = input("Seleccione una opción (0-4): ")
 
@@ -201,7 +201,7 @@ def buscar_cliente(baseDeDatos):
                         
                         opcion_tratamiento = input("Seleccione una opción (1-5): ")
                         
-                        while not (opcion_tratamiento.isdigit() and menu_range(int(opcion_tratamiento), 1, 5)):
+                        while not (opcion_tratamiento.isdigit() and menu_range(1,int(opcion_tratamiento), 5)):
                             print("Opción inválida. Ingresá un número del 1 al 5.")
                             opcion_tratamiento = input("Seleccione una opción (1-5): ")
                             
