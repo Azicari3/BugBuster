@@ -34,7 +34,7 @@ def calcular_precio_final(precio_base, contrato):
     Objetivo: Retornar el precio modificado segun el tipo de contrato.
     """
     if contrato == "Trimestral":
-        return precio_base * 0.90
+        return  precio_base * 3 * 0.90 
     return precio_base
 
 def registrarClientes(baseDeDatos):
