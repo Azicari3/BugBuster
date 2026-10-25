@@ -1,5 +1,3 @@
-import menu as m
-import time as t
 from functools import reduce
 from validations import menu_range
 from validations import validar_telefono
@@ -10,8 +8,7 @@ def client_ranking(baseDeDatos):
      '''
     if len(baseDeDatos) == 0:
         print("No hay registros de clientes, volviendo al menu principal....")
-  
-        return  m.menu_art(), m.main_menu(), 
+        return
     else:
         ranking = sorted(baseDeDatos, key = lambda cliente: cliente[7], reverse= True)
         print()
@@ -28,12 +25,17 @@ def client_ranking(baseDeDatos):
 
 
 
+APLICACIONES_TRIMESTRAL = 3
+DESCUENTO_TRIMESTRAL = 0.90
+
 def calcular_precio_final(precio_base, contrato):
     """
     Objetivo: Retornar el precio modificado segun el tipo de contrato.
+    El contrato Trimestral cubre 3 aplicaciones y tiene 10% de descuento;
+    el Puntual es una sola aplicacion sin descuento.
     """
     if contrato == "Trimestral":
-        return precio_base * 0.90
+        return precio_base * APLICACIONES_TRIMESTRAL * DESCUENTO_TRIMESTRAL
     return precio_base
 
 def registrarClientes(baseDeDatos):
@@ -55,10 +57,11 @@ def registrarClientes(baseDeDatos):
     while calle == "":
         print("La calle no puede estar vacia.")
         calle = input("Calle: ").title()
-    dptos = int(input("Cantidad de departamentos a fumigar: "))
-    while dptos <= 0:
+    dptos = input("Cantidad de departamentos a fumigar: ")
+    while not (dptos.isdigit() and int(dptos) > 0):
         print("Ingrese un numero mayor a 0.")
-        dptos = int(input("Cantidad de departamentos a fumigar: "))
+        dptos = input("Cantidad de departamentos a fumigar: ")
+    dptos = int(dptos)
 
     for i in range(dptos):
         print(f"--- Ingresando datos del Dpto {i+1} de {dptos} ---")
@@ -72,7 +75,7 @@ def registrarClientes(baseDeDatos):
             dpto = input("Departamento: ").upper()
             
         print("Tipo de contrato:")
-        print("  1 - Trimestral (10% de descuento)")
+        print("  1 - Trimestral (3 aplicaciones, 10% de descuento)")
         print("  2 - Puntual")
         opcion_contrato = input("Seleccione una opción (1-2): ")
         while opcion_contrato != "1" and opcion_contrato != "2":
@@ -156,7 +159,7 @@ def buscar_cliente(baseDeDatos):
         
         opcion = input("Seleccione una opción (0-4): ")
         
-        while not (opcion.isdigit()) and menu_range(int (0, opcion, 4)):
+        while not (opcion.isdigit() and menu_range(0, int(opcion), 4)):
             print("Opción inválida. Ingresá un número del 0 al 4.")
             opcion = input("Seleccione una opción (0-4): ")
 
@@ -227,11 +230,10 @@ def buscar_cliente(baseDeDatos):
                             tratamiento = "Todos"
                             precio_base = 30000
 
-                        if cliente[5] == "Trimestral":
-                            precio_base = precio_base * 0.90
+                        precio_servicio = calcular_precio_final(precio_base, cliente[5])
 
                         cliente[6].append(tratamiento)
-                        cliente[7] += precio_base
+                        cliente[7] += precio_servicio
 
                         if cliente[7] >= 25000:
                             cliente[8] = True
@@ -256,7 +258,11 @@ def buscar_cliente(baseDeDatos):
                 print("No se encontraron clientes en ese barrio.")
 
         elif opcion == 3:
-            monto_buscado = float(input("Ingrese el monto a buscar: $"))
+            monto_buscado = input("Ingrese el monto a buscar: $")
+            while not monto_buscado.replace(".", "", 1).isdigit():
+                print("Monto inválido. Ingresá un número.")
+                monto_buscado = input("Ingrese el monto a buscar: $")
+            monto_buscado = float(monto_buscado)
             print("\nResultados:")
             
             resultados_monto = list(filter(lambda cliente: int(cliente[7]) == int(monto_buscado), baseDeDatos))

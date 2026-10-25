@@ -44,9 +44,9 @@ def main_menu():
                     print("Cerrando el sistema. ¡Hasta la próxima!")
                     break
                 if choice == 7:
-                    baseDeDatos.append(["1111111111", "Palermo", "Thames 1234", "3", "A", "Trimestral", ["Roedores"], 9000.0, False])
+                    baseDeDatos.append(["1111111111", "Palermo", "Thames 1234", "3", "A", "Trimestral", ["Roedores"], 27000.0, True])
                     baseDeDatos.append(["2222222222", "Belgrano", "Cabildo 500", "2", "B", "Puntual", ["Todos"], 30000.0, True])
-                    baseDeDatos.append(["3333333333", "Palermo", "Santa Fe 200", "1", "C", "Trimestral", ["Cucarachas", "Hormigas"], 20700.0, False])
+                    baseDeDatos.append(["3333333333", "Palermo", "Santa Fe 200", "1", "C", "Trimestral", ["Cucarachas", "Hormigas"], 62100.0, True])
                     baseDeDatos.append(["4444444444", "San Telmo", "Defensa 100", "4", "D", "Puntual", ["Generales"], 20000.0, False])
                     baseDeDatos.append(["5555555555", "Belgrano", "Juramento 300", "5", "E", "Puntual", ["Cucarachas"], 12000.0, False])
                     print("¡5 departamentos de prueba cargados correctamente!")
