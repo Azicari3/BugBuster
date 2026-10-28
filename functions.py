@@ -3,6 +3,9 @@ import time as t
 from functools import reduce
 from validations import menu_range
 from validations import validar_telefono
+from validations import alfabeto
+import json
+
 import re
 
 def client_ranking(baseDeDatos):
@@ -197,12 +200,26 @@ def registrarClientes(baseDeDatos):
             opcion_tratamiento = input("║OPCIÓN DE OPERADOR: ")
             
             
+        print("╔══════════════════════════════════════════════════════════╗")
+        print("║     Nombre y apellido del cliente/persona jurídica       ║")
+        print("╠══════════════════════════════════════════════════════════╣")          
+        client_name = (input("║OPCIÓN OPERADOR: "))
+        while not re.match(alfabeto,client_name):
+            print()
             print("╔══════════════════════════════════════════════════════════╗")
-            print("║         DNI DEL CLIENTE SIN PUNTOS NI GUIONES            ║")
+            print("║                    FORMATO INVÁLIDO                      ║")
+            print("╠══════════════════════════════════════════════════════════╣")
+            print("║  Introduzca únicamente texto.                            ║")
+            print("╚══════════════════════════════════════════════════════════╝")   
+            print()
+            print()
+            print("╔══════════════════════════════════════════════════════════╗")
+            print("║     Nombre y apellido del cliente/persona jurídica       ║")
             print("╠══════════════════════════════════════════════════════════╣")          
-            client_dni = int(input("║OPCIÓN OPERADOR: "))
-
-
+            client_name = (input("║OPCIÓN OPERADOR: "))
+       
+            
+       
         if opcion_tratamiento == "1":
             tratamiento = "Roedores"
             precio_base = 10000
@@ -221,7 +238,46 @@ def registrarClientes(baseDeDatos):
 
         precio_acumulado_depto += precio_base
         lista_tratamientos.append(tratamiento)
+        precio_final = calcular_precio_final(precio_acumulado_depto, contrato)
+        cliente_premium = "No"
+        if precio_final >= 25000:
+            cliente_premium = "Si"
 
+         
+        print("╔══════════════════════════════════════════════════════════════╗")
+        print("║     //////TRATAMIENTO REGISTRADO CORRECTAMENTE               ║")
+        print("╠══════════════════════════════════════════════════════════════╣") 
+        print(f"║ -A nombre de {client_name}                                   ")                
+        print(f"║ -Teléfono:  {telefono}                                       ")
+        print(f"║ -Barrio: {barrio}                                            ")
+        print(f"║ -Calle: {calle}                                              ")
+        print(f"║ -dpto: {dpto}                                                ")
+        print(f"║ -piso: {piso}                                                ")
+        print(f"║ -Contrato: {contrato}                                        ")
+        print(f"║ -Tratamientos: {lista_tratamientos}                          ")
+        print(f"║ -Premiun: {cliente_premium}                                  ")
+        print(F"╠═════════════════════════════════════════════════════════════╣") 
+        print(f"║ PRECIO FINAL: ARS$ {precio_final}                                 ")
+        print(F"╚═════════════════════════════════════════════════════════════╝")
+        
+        try:
+            archivo = open("client_db.json", "w", encoding="utf-8")
+            data = {"name" : client_name,
+                    "number": telefono,
+                    "town":barrio,
+                    "street":calle,
+                    "dep": dpto,
+                    "contract": contrato,
+                    "service": lista_tratamientos,
+                    "type": cliente_premium,
+                    "charge": precio_final
+                    }
+            json.dump(data,archivo,indent=4) 
+            archivo.close
+                   
+        except FileNotFoundError:
+            print()
+        
         if tratamiento == "Todos":
             agregar_otro = "N"
         else:
@@ -230,17 +286,15 @@ def registrarClientes(baseDeDatos):
             print("╠══════════════════════════════════════════════════════════╣") 
             agregar_otro = input("║OPCIÓN DE OPERADOR (S/N):  ").upper()
 
-    precio_final = calcular_precio_final(precio_acumulado_depto, contrato)
+    
 
-    cliente_premium = False
-    if precio_final >= 25000:
-        cliente_premium = True
 
     nuevo_registro = [telefono, barrio, calle, piso, dpto, contrato, lista_tratamientos, precio_final, cliente_premium]
+
+
     baseDeDatos.append(nuevo_registro)
-    print(f"Registro exitoso. Total a cobrar a este depto: ${precio_final:,.0f}")
-    if cliente_premium:
-        print("*** ¡Servicio clasificado como Premium! ***")
+
+
 
 
 
