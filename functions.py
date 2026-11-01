@@ -119,25 +119,25 @@ def registrarClientes(baseDeDatos):
                     print("║                  DATOS DEL DEPARTAMENTO                  ║")
                     print("╠══════════════════════════════════════════════════════════╣")
                     dptos = int(input("║Cantidad de departamentos a fumigar: "))
-
+                dptos_cargar = []
+                
                 for i in range(dptos):
                     print()
                     print("╔══════════════════════════════════════════════════════════╗")
                     print(f"          ---DEPARTAMENTO {i+1} DE {dptos} ---            ")
                     print("╠══════════════════════════════════════════════════════════╣")
-                  
+                    
                     piso = input("║Piso: ").upper()
                     while piso == "":
                         print("║EL PISO NO PUEDE ESTAR VACÍO║")
                         piso = input("Piso: ").upper()
                     dpto = input("║Departamento: ").upper()
-                    
+                    dptos_cargar.append(f"{piso}{dpto}")
                     while dpto == "":
                             print("║EL DEPARTAMENTONO PUEDE ESTAR VACÍO║")
                             dpto = input("║Departamento: ").upper()
                 break
             if tipo_dom == 1:
-                piso = "N/A"
                 dpto = "N/A"
                 print("╔══════════════════════════════════════════════════════════╗")
                 print("║           ║║║║║║║  SELECCIONASTE CASA  ║║║║║║║║          ║")
@@ -250,8 +250,7 @@ def registrarClientes(baseDeDatos):
         print(f"║ -Teléfono:  {telefono}                                       ")
         print(f"║ -Barrio: {barrio}                                            ")
         print(f"║ -Calle: {calle}                                              ")
-        print(f"║ -dpto: {dpto}                                                ")
-        print(f"║ -piso: {piso}                                                ")
+        print(f"║ -dpto: {dptos_cargar}                                                ")
         print(f"║ -Contrato: {contrato}                                        ")
         print(f"║ -Tratamientos: {lista_tratamientos}                          ")
         print(f"║ -Premiun: {cliente_premium}                                  ")
