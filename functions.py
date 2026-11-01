@@ -264,7 +264,7 @@ def registrarClientes(baseDeDatos):
                     "number": telefono,
                     "town":barrio,
                     "street":calle,
-                    "dep": dpto,
+                    "dep": dptos_cargar,
                     "contract": contrato,
                     "service": lista_tratamientos,
                     "type": cliente_premium,
