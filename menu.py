@@ -13,7 +13,7 @@ def menu_art():
 
 
 def main_menu():
-    baseDeDatos = []
+    
     while True:
         menu_art()
         print("╔══════════════════════════════════════════════════════════╗")
@@ -34,28 +34,22 @@ def main_menu():
         menu_choice = input("OPCIÓN DE OPERADOR: ")
         if menu_choice.isdigit():
             choice = int(menu_choice)
-            if validations.menu_range(1,choice,7):
+            if validations.menu_range(1,choice,6):
 
                 if choice == 1:
-                    f.registrarClientes(baseDeDatos)
+                    f.registrarClientes()
                 if choice == 2:
-                    f.verEstadisticas(baseDeDatos)        
+                    f.verEstadisticas()        
                 if choice == 3:
-                    f.verExtremos(baseDeDatos)
+                    f.verExtremos()
                 if choice == 4:
-                    f.buscar_cliente(baseDeDatos)
+                    f.buscar_cliente()
                 if choice == 5: 
-                    f.client_ranking(baseDeDatos)     
+                    f.client_ranking()     
                 if choice == 6:
                     print("Cerrando el sistema. ¡Hasta la próxima!")
                     break
-                if choice == 7:
-                    baseDeDatos.append(["1111111111", "Palermo", "Thames 1234", "3", "A", "Trimestral", ["Roedores"], 9000.0, False])
-                    baseDeDatos.append(["2222222222", "Belgrano", "Cabildo 500", "2", "B", "Puntual", ["Todos"], 30000.0, True])
-                    baseDeDatos.append(["3333333333", "Palermo", "Santa Fe 200", "1", "C", "Trimestral", ["Cucarachas", "Hormigas"], 20700.0, False])
-                    baseDeDatos.append(["4444444444", "San Telmo", "Defensa 100", "4", "D", "Puntual", ["Generales"], 20000.0, False])
-                    baseDeDatos.append(["5555555555", "Belgrano", "Juramento 300", "5", "E", "Puntual", ["Cucarachas"], 12000.0, False])
-                    print("¡5 departamentos de prueba cargados correctamente!")
+                
             else:
                 print("╔══════════════════════════════════════════════════════════╗")
                 print("║                    OPERADOR INCORRECTO                   ║")

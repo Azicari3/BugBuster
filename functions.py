@@ -39,7 +39,7 @@ def calcular_precio_final(precio_base, contrato):
         return  precio_base * 3 * 0.90 
     return precio_base
 
-def registrarClientes(baseDeDatos):
+def registrarClientes():
     """
     Objetivo: Solicitar datos, calcular costo y agregar registro a la base de datos.
     """
@@ -138,7 +138,8 @@ def registrarClientes(baseDeDatos):
                             dpto = input("║Departamento: ").upper()
                 break
             if tipo_dom == 1:
-                dpto = "N/A"
+                dptos_cargar = "N/A"
+                piso = ""
                 print("╔══════════════════════════════════════════════════════════╗")
                 print("║           ║║║║║║║  SELECCIONASTE CASA  ║║║║║║║║          ║")
                 print("╠══════════════════════════════════════════════════════════╣")
@@ -287,22 +288,21 @@ def registrarClientes(baseDeDatos):
     
 
 
-    nuevo_registro = [telefono, barrio, calle, piso, dpto, contrato, lista_tratamientos, precio_final, cliente_premium]
+    
 
 
-    baseDeDatos.append(nuevo_registro)
+  
 
 
 
 
-
-def buscar_cliente(baseDeDatos):
+def buscar_cliente():
     """
     Objetivo: Buscar un cliente por calle/piso/dpto, barrio, monto exacto o teléfono, con opción de agregar servicios.
     Entrada: baseDeDatos — lista principal donde se almacenan todos los registros.
     Salida: ninguno
     """
-    if len(baseDeDatos) == 0:
+    if len() == 0:
         print("No hay registros en el sistema.")
         return
 
