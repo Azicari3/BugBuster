@@ -616,3 +616,113 @@ def verExtremos(baseDeDatos):
         print(f"    ({len(registrosMinimo)} departamentos empatados en el menor cobro)")
 
     print(f"\nDiferencia entre el mayor y el menor: ${cobroMaximo - cobroMinimo:,.0f}")
+
+def alerta_tratamiento(baseDeDatos):
+    """
+    Objetivo: Filtrar clientes con contratos próximos a vencer (30 días Puntual / 90 días Trimestral).
+    Aplica: Diccionarios (dict), conjuntos (set) para teléfonos únicos y excepciones (try / except).
+    """
+    if len(baseDeDatos) == 0:
+        print("No hay registros cargados en el sistema.")
+        return
+
+    # Diccionario con los días de vigencia según el tipo de contrato
+    vigencia_contratos = {
+        "Puntual": 30,
+        "Trimestral": 90
+    }
+
+    while True:
+        try:
+            print()
+            print("╔══════════════════════════════════════════════════════════╗")
+            print("║            ALERTA DE VENCIMIENTO DE TRATAMIENTOS         ║")
+            print("╠══════════════════════════════════════════════════════════╣")
+            print("║  [1] Contratos Puntuales (Vencimiento: 30 días)          ║")
+            print("║  [2] Contratos Trimestrales (Vencimiento: 90 días)       ║")
+            print("║  [3] Ver todas las alertas (30 y 90 días)                ║")
+            print("║  [0] Volver al menú principal                            ║")
+            print("╚══════════════════════════════════════════════════════════╝")
+
+            opcion = int(input("║OPCIÓN DE OPERADOR: "))
+            if opcion < 0 or opcion > 3:
+                raise ValueError("La opción debe estar entre 0 y 3.")
+
+            if opcion == 0:
+                break
+
+            dias_transcurridos = int(input("║Ingrese días transcurridos desde el servicio (ej: 25): "))
+            if dias_transcurridos < 0:
+                raise ValueError("Los días transcurridos no pueden ser negativos.")
+
+            # Conjuntos (set) para almacenar teléfonos únicos sin duplicados
+            telefonos_puntuales = set()
+            telefonos_trimestrales = set()
+            
+            # Lista de diccionarios para guardar los contratos en alerta
+            alertas_detectadas = []
+
+            for registro in baseDeDatos:
+                contrato = registro[5]
+                
+                # Filtramos según la opción elegida por el operador
+                if (opcion == 1 and contrato != "Puntual") or (opcion == 2 and contrato != "Trimestral"):
+                    continue
+
+                # Obtenemos los días totales desde el diccionario (30 o 90)
+                dias_totales = vigencia_contratos.get(contrato, 30)
+                dias_restantes = dias_totales - dias_transcurridos
+
+                # Si faltan 15 días o menos para vencer (o ya venció), generamos la alerta
+                if dias_restantes <= 15:
+                    alerta_dict = {
+                        "telefono": registro[0],
+                        "barrio": registro[1],
+                        "calle": registro[2],
+                        "piso": registro[3],
+                        "dpto": registro[4],
+                        "contrato": contrato,
+                        "vigencia": dias_totales,
+                        "dias_restantes": dias_restantes
+                    }
+                    alertas_detectadas.append(alerta_dict)
+
+                    # Guardamos el teléfono en su conjunto correspondiente
+                    if contrato == "Puntual":
+                        telefonos_puntuales.add(registro[0])
+                    else:
+                        telefonos_trimestrales.add(registro[0])
+
+            print("\n╔══════════════════════════════════════════════════════════╗")
+            print("║                 REPORTE DE ALERTAS ACTIVAS               ║")
+            print("╚══════════════════════════════════════════════════════════╝")
+
+            if len(alertas_detectadas) == 0:
+                print("  No hay servicios próximos a vencer (<= 15 días) para este criterio.")
+            else:
+                for alerta in alertas_detectadas:
+                    if alerta["dias_restantes"] < 0:
+                        estado = f"VENCIDO hace {abs(alerta['dias_restantes'])} días"
+                    elif alerta["dias_restantes"] == 0:
+                        estado = "VENCE HOY"
+                    else:
+                        estado = f"Vence en {alerta['dias_restantes']} días"
+
+                    print(f"- [{alerta['contrato']} - {alerta['vigencia']} días] | "
+                          f"Calle: {alerta['calle']} (Piso {alerta['piso']} Dpto {alerta['dpto']}) | "
+                          f"Barrio: {alerta['barrio']} | Tel: {alerta['telefono']} -> {estado}")
+
+                # Operación de Unión de conjuntos para obtener el total de teléfonos únicos
+                telefonos_unicos = telefonos_puntuales.union(telefonos_trimestrales)
+                print("\n------------------------------------------------------------")
+                print(f"Total de departamentos en alerta: {len(alertas_detectadas)}")
+                print(f"Teléfonos únicos a contactar ({len(telefonos_unicos)}): {telefonos_unicos}")
+                print("------------------------------------------------------------")
+
+        except ValueError as error:
+            print("╔══════════════════════════════════════════════════════════╗")
+            print("║                    ERROR DE INGRESO                      ║")
+            print("╠══════════════════════════════════════════════════════════╣")
+            print(f"║  Detalle: {error}")
+            print("║  Ingrese únicamente números enteros válidos.             ║")
+            print("╚══════════════════════════════════════════════════════════╝")

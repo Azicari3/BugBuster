@@ -26,30 +26,33 @@ def main_menu():
         print("║  [3] Reporte de cobros (Máximo y Mínimo)                 ║")
         print("║  [4] Buscar cliente (barrio, calle o monto)              ║")
         print("║  [5] Ranking de clientes por facturación                 ║")
-        print("║  [6] Salir del sistema                                   ║")
+        print("║  [6] Alerta de vencimiento de tratamientos               ║")
+        print("║  [7] Salir del sistema                                   ║")
         print("║                                                          ║")
         print("╠══════════════════════════════════════════════════════════╣")
-        print("║  [7] [PRUEBA] Cargar 5 departamentos de ejemplo          ║")
+        print("║  [8] [PRUEBA] Cargar 5 departamentos de ejemplo          ║")
         print("╚══════════════════════════════════════════════════════════╝")
         menu_choice = input("OPCIÓN DE OPERADOR: ")
         if menu_choice.isdigit():
             choice = int(menu_choice)
-            if validations.menu_range(1,choice,7):
+            if validations.menu_range(1, choice, 8): # <--- Ahora el rango llega hasta 8
 
                 if choice == 1:
                     f.registrarClientes(baseDeDatos)
-                if choice == 2:
+                elif choice == 2:
                     f.verEstadisticas(baseDeDatos)        
-                if choice == 3:
+                elif choice == 3:
                     f.verExtremos(baseDeDatos)
-                if choice == 4:
+                elif choice == 4:
                     f.buscar_cliente(baseDeDatos)
-                if choice == 5: 
+                elif choice == 5: 
                     f.client_ranking(baseDeDatos)     
-                if choice == 6:
+                elif choice == 6:
+                    f.alerta_tratamiento(baseDeDatos)     # <--- Tu nueva función conectada
+                elif choice == 7:
                     print("Cerrando el sistema. ¡Hasta la próxima!")
                     break
-                if choice == 7:
+                elif choice == 8:
                     baseDeDatos.append(["1111111111", "Palermo", "Thames 1234", "3", "A", "Trimestral", ["Roedores"], 9000.0, False])
                     baseDeDatos.append(["2222222222", "Belgrano", "Cabildo 500", "2", "B", "Puntual", ["Todos"], 30000.0, True])
                     baseDeDatos.append(["3333333333", "Palermo", "Santa Fe 200", "1", "C", "Trimestral", ["Cucarachas", "Hormigas"], 20700.0, False])
@@ -62,8 +65,6 @@ def main_menu():
                 print("╠══════════════════════════════════════════════════════════╣")
                 print("║  Debe ingresar una opción existente, intente nuevamente. ║")
                 print("╚══════════════════════════════════════════════════════════╝")
-        
-        
         else:
                 print("╔══════════════════════════════════════════════════════════╗")
                 print("║                    OPERADOR INCORRECTO                   ║")
