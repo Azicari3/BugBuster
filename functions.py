@@ -36,7 +36,7 @@ def calcular_precio_final(precio_base, contrato):
         return  precio_base * 3 * 0.90 
     return precio_base
 
-def registrarClientes(baseDeDatos):
+def registrarClientes():
     """
     Objetivo: Solicitar datos, calcular costo y agregar registro a la base de datos.
     """
@@ -135,7 +135,8 @@ def registrarClientes(baseDeDatos):
                             dpto = input("║Departamento: ").upper()
                 break
             if tipo_dom == 1:
-                dpto = "N/A"
+                dptos_cargar = "N/A"
+                piso = ""
                 print("╔══════════════════════════════════════════════════════════╗")
                 print("║           ║║║║║║║  SELECCIONASTE CASA  ║║║║║║║║          ║")
                 print("╠══════════════════════════════════════════════════════════╣")
@@ -255,8 +256,8 @@ def registrarClientes(baseDeDatos):
         print(f"║ PRECIO FINAL: ARS$ {precio_final}                                 ")
         print(F"╚═════════════════════════════════════════════════════════════╝")
         
-     
-        
+
+
     # ESTO QUEDA ADENTRO DEL WHILE (Controla si suma más tratamientos)
         if tratamiento == "Todos":
             agregar_otro = "N"
@@ -265,6 +266,7 @@ def registrarClientes(baseDeDatos):
             print("║               AÑADIR OTRO TRATAMIENTO?                   ║")
             print("╠══════════════════════════════════════════════════════════╣") 
             agregar_otro = input("║OPCIÓN DE OPERADOR (S/N):  ").upper()
+
 
 
 
@@ -301,6 +303,7 @@ def registrarClientes(baseDeDatos):
 
     baseDeDatos.append(nuevo_registro)
 
+
     # Guardado JSON de TODA la base de datos junta
     try:
         import json
@@ -312,12 +315,13 @@ def registrarClientes(baseDeDatos):
 
 
 
-def buscar_cliente(baseDeDatos):
+def buscar_cliente():
     """
     Objetivo: Buscar un cliente por calle/piso/dpto, barrio, monto exacto o teléfono, con opción de agregar servicios.
     Entrada: baseDeDatos — lista principal donde se almacenan todos los registros.
     Salida: ninguno
     """
+
     if len(baseDeDatos) == 0:
         print("No hay registros en el sistema.")
         return
@@ -336,26 +340,55 @@ def buscar_cliente(baseDeDatos):
             print("Opción inválida. Ingresá un número del 0 al 4.")
             opcion = input("Seleccione una opción (0-4): ")
 
-        opcion = int(opcion)
 
-        if opcion == 0:
-            break
+        while True:
+            print("╔═══════════════════════════════════════════════════════════════╗")
+            print("║                 BÚSQUEDA DE CLIENTES                          ║")
+            print("╠═══════════════════════════════════════════════════════════════╣")
+            print("║ [1] Buscar por Calle, Piso y Dpto (Permite agregar servicios) ║")          
+            print("║ [2] Buscar por barrio                                         ║")
+            print("║ [3] Buscar por importe                                        ║")
+            print("║ [4] Buscar por teléfono                                       ║")
+            print("║ [0] Regresar al menú                                          ║")
+            print("╠═══════════════════════════════════════════════════════════════╣")
             
-        elif opcion == 1:
-            calle_buscada = input("Calle: ").title()
-            while calle_buscada == "":
-                print("La calle no puede estar vacía.")
-                calle_buscada = input("Calle: ").title()
+                        
+            opcion = input("║OPCIÓN OPERADOR: ")
             
-            piso_buscado = input("Piso (Ej: PB o número): ").upper()
-            while not re.match(r"^(PB|\d{1,2})$", piso_buscado):
-                print("Formato de piso inválido.")
+            while not (opcion.isdigit()) and menu_range(int (0, opcion, 4)):             
+                print("╔══════════════════════════════════════════════════════════╗")
+                print("║                    FORMATO INVÁLIDO                      ║")
+                print("╠══════════════════════════════════════════════════════════╣")
+                print("║  Elija una opción existente.                             ║")
+                print("╚══════════════════════════════════════════════════════════╝")
+
+                opcion = input("║OPCIÓN OPERADOR: ")
+
+
+            if opcion == 0:
+                break
+                
+            elif opcion == 1:
+                calle_buscada = input("║CALLE: ").title()
+                while calle_buscada == "":
+                    print("╔══════════════════════════════════════════════════════════╗")
+                    print("║                    FORMATO INVÁLIDO                      ║")
+                    print("╠══════════════════════════════════════════════════════════╣")
+                    print("║  Elija una opción existente.                             ║")
+                    print("╚══════════════════════════════════════════════════════════╝")
+                    calle_buscada = input("║CALLE: ").title()
+                
                 piso_buscado = input("Piso (Ej: PB o número): ").upper()
+                while not re.match(r"^(PB|\d{1,2})$", piso_buscado):
+                    print("╔══════════════════════════════════════════════════════════╗")
+                    print("║                    FORMATO INVÁLIDO                      ║")
+                    print("╠══════════════════════════════════════════════════════════╣")
+                    print("║  Formato de piso inválido.                               ║")
+                    print("╚══════════════════════════════════════════════════════════╝")
+                    piso_buscado = input("║Piso (Ej: PB o número): ").upper()
 
-            dpto_buscado = input("Departamento (Ej: A o B): ").upper()
-            while not re.match(r"^[A-Z]{1,2}$", dpto_buscado):
-                print("Formato de departamento inválido.")
                 dpto_buscado = input("Departamento (Ej: A o B): ").upper()
+
             
             encontrado = False
 
@@ -456,6 +489,29 @@ def buscar_cliente(baseDeDatos):
             else:
                 print("No se encontró ningún cliente con ese teléfono.")
 
+
+            elif opcion == 4:
+                telefono_buscado = input("Ingrese el teléfono a buscar (10 dígitos): ")
+                while not validar_telefono(telefono_buscado):
+                    print("Formato inválido. Deben ser exactamente 10 números.")
+                    telefono_buscado = input("Ingrese el teléfono a buscar (10 dígitos): ")
+                
+                print("\nResultados:")
+                resultados_telefono = list(filter(lambda cliente: cliente[0] == telefono_buscado, baseDeDatos))
+
+                if len(resultados_telefono) > 0:
+                    for cliente in resultados_telefono:
+                        print(f"- Teléfono: {cliente[0]} | Barrio: {cliente[1]} | Calle: {cliente[2]} | Piso: {cliente[3]} | Dpto: {cliente[4]} | Total: ${cliente[7]:,.0f}")
+                else:
+                    print("No se encontró ningún cliente con ese teléfono.")
+    except FileNotFoundError:
+        print("╔══════════════════════════════════════════════════════════╗")
+        print("║   |||||||||||||||||ERROR DE PROGRAMA |||||||||||||||||   ║")
+        print("╠══════════════════════════════════════════════════════════╣")
+        print("║  Se detectó una corrupción en los archivos del programa. ║")          
+        print("║  Porfavor reinstale el programa o pongase en contacto    ║")
+        print("║  con su soporte técnico.                                 ║")
+        print("╠══════════════════════════════════════════════════════════╣")
 
 def obtenerCobros(baseDeDatos):
     """

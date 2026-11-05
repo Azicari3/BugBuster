@@ -13,7 +13,7 @@ def menu_art():
 
 
 def main_menu():
-    baseDeDatos = []
+    
     while True:
         menu_art()
         print("╔══════════════════════════════════════════════════════════╗")
@@ -35,6 +35,7 @@ def main_menu():
         menu_choice = input("OPCIÓN DE OPERADOR: ")
         if menu_choice.isdigit():
             choice = int(menu_choice)
+
             if validations.menu_range(1, choice, 8): 
 
                 if choice == 1:
@@ -59,6 +60,7 @@ def main_menu():
                     baseDeDatos.append({"telefono": "4444444444", "barrio": "San Telmo", "calle": "Defensa 100", "piso": "4", "dpto": ["D"], "contrato": "Puntual", "tratamientos": ["Generales"], "total": 20000.0, "premium": "No", "fecha_servicio": "05/10/2026"})
                     baseDeDatos.append({"telefono": "5555555555", "barrio": "Belgrano", "calle": "Juramento 300", "piso": "5", "dpto": ["E"], "contrato": "Puntual", "tratamientos": ["Cucarachas"], "total": 12000.0, "premium": "No", "fecha_servicio": "20/10/2026"})
                     print("¡5 departamentos de prueba cargados correctamente!")
+
             else:
                 print("╔══════════════════════════════════════════════════════════╗")
                 print("║                    OPERADOR INCORRECTO                   ║")
