@@ -1,5 +1,7 @@
 import validations
 import functions as f 
+import json
+
 def menu_art(): 
 
     print(r"""
@@ -11,9 +13,16 @@ def menu_art():
               |___/                              
 """)
 
-
 def main_menu():
     
+    baseDeDatos = []
+    # Cargar base de datos existente al iniciar el programa
+    try:
+        with open("client_db.json", "r", encoding="utf-8") as archivo:
+            baseDeDatos = json.load(archivo)
+    except Exception:
+        pass # Si el archivo no existe, arranca con una base de datos vacía
+
     while True:
         menu_art()
         print("╔══════════════════════════════════════════════════════════╗")
@@ -33,6 +42,7 @@ def main_menu():
         print("║  [8] [PRUEBA] Cargar 5 departamentos de ejemplo          ║")
         print("╚══════════════════════════════════════════════════════════╝")
         menu_choice = input("OPCIÓN DE OPERADOR: ")
+        
         if menu_choice.isdigit():
             choice = int(menu_choice)
 
@@ -68,9 +78,9 @@ def main_menu():
                 print("║  Debe ingresar una opción existente, intente nuevamente. ║")
                 print("╚══════════════════════════════════════════════════════════╝")
         else:
-                print("╔══════════════════════════════════════════════════════════╗")
-                print("║                    OPERADOR INCORRECTO                   ║")
-                print("╠══════════════════════════════════════════════════════════╣")
-                print("║  Debe ingresar únicamente un número entero, intente      ║")
-                print("║  nuevamente.                                             ║")
-                print("╚══════════════════════════════════════════════════════════╝")
+            print("╔══════════════════════════════════════════════════════════╗")
+            print("║                    OPERADOR INCORRECTO                   ║")
+            print("╠══════════════════════════════════════════════════════════╣")
+            print("║  Debe ingresar únicamente un número entero, intente      ║")
+            print("║  nuevamente.                                             ║")
+            print("╚══════════════════════════════════════════════════════════╝")
