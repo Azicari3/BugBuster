@@ -2,11 +2,8 @@ from functools import reduce
 from validations import menu_range
 from validations import validar_telefono
 from validations import alfabeto
-<<<<<<< HEAD
 from validations import solo_letras
-=======
 from datetime import datetime, timedelta
->>>>>>> ab9570858d0b5f937ed8aa58c00076759c2ed45d
 import json
 
 import re
@@ -262,7 +259,6 @@ def registrarClientes(baseDeDatos):
         print(f"║ PRECIO FINAL: ARS$ {precio_final}                                 ")
         print(F"╚═════════════════════════════════════════════════════════════╝")
         
-<<<<<<< HEAD
         try:
             with open("client_db.json", "r", encoding="utf-8") as archivo:
                      lista = json.load(archivo)
@@ -289,11 +285,6 @@ def registrarClientes(baseDeDatos):
             print("║  con su soporte técnico.                                 ║")
             print("╠══════════════════════════════════════════════════════════╣")
         
-=======
-
-
-    # ESTO QUEDA ADENTRO DEL WHILE (Controla si suma más tratamientos)
->>>>>>> ab9570858d0b5f937ed8aa58c00076759c2ed45d
         if tratamiento == "Todos":
             agregar_otro = "N"
         else:
@@ -358,15 +349,6 @@ def buscar_cliente(baseDeDatos):
     """
 
     try:
-<<<<<<< HEAD
-        with open("client_db.json", "r", encoding="utf-8") as archivo:
-            contenido = json.load(archivo)
-    except (FileNotFoundError, json.JSONDecodeError):
-        print()
-
-    if len(contenido) == 0:
-        print()
-=======
         if len(baseDeDatos) == 0:
             print("No hay registros en el sistema.")
             return
@@ -521,7 +503,6 @@ def buscar_cliente(baseDeDatos):
                     print("No se encontró ningún cliente con ese teléfono.")
 
     except Exception:
->>>>>>> ab9570858d0b5f937ed8aa58c00076759c2ed45d
         print("╔══════════════════════════════════════════════════════════╗")
         print("║              NO HAY REGISTROS DE CLIENTES                ║")
         print("╚══════════════════════════════════════════════════════════╝")
@@ -704,11 +685,7 @@ def obtenerCobros(baseDeDatos):
     Entrada: baseDeDatos — lista de registros del sistema.
     Salida: lista con los importes cobrados a cada departamento.
     """
-<<<<<<< HEAD
-   return list(map(lambda registro: registro[7], baseDeDatos))
-=======
     return list(map(lambda registro: registro["total"], baseDeDatos))
->>>>>>> ab9570858d0b5f937ed8aa58c00076759c2ed45d
 
 
 def calcularTotal(cobros):
@@ -1156,3 +1133,63 @@ def generarPresupuesto():
 
     presupuesto = armarPresupuesto(tratamientos, unidades, fecha_inicio)
     mostrarPresupuesto(presupuesto)
+
+
+
+
+def eliminar_registros_duplicados(baseDeDatos):
+    """
+    Objetivo: Buscar registros con la misma dirección exacta (Calle y Depto) 
+    y eliminar las versiones más antiguas, conservando solo el último servicio.
+    Aplica: Conjuntos (set), Tuplas y Manejo de Excepciones.
+    """
+    if len(baseDeDatos) == 0:
+        print("╔══════════════════════════════════════════════════════════╗")
+        print("║                 BASE DE DATOS VACÍA                      ║")
+        print("╠══════════════════════════════════════════════════════════╣")
+        print("║  No hay registros cargados para analizar.                ║")
+        print("╚══════════════════════════════════════════════════════════╝")
+        return
+
+    direcciones_vistas = set()
+    base_limpia = []
+    duplicados_encontrados = 0
+
+    print()
+    print("╔══════════════════════════════════════════════════════════╗")
+    print("║           LIMPIEZA DE REGISTROS DUPLICADOS               ║")
+    print("╠══════════════════════════════════════════════════════════╣")
+
+    try:
+        for cliente in reversed(baseDeDatos):
+            
+            calle = str(cliente.get("street", "")).strip().lower()
+            dep = str(cliente.get("dep", "")).strip().lower()
+
+            direccion_unica = (calle, dep)
+
+            if direccion_unica not in direcciones_vistas:
+                direcciones_vistas.add(direccion_unica)
+                base_limpia.append(cliente)
+            else:
+                duplicados_encontrados += 1
+                
+                print(f"║ [X] Registro duplicado eliminado: {cliente.get('street')} (Dpto: {cliente.get('dep')})")
+
+        base_limpia.reverse()
+        baseDeDatos.clear()
+        baseDeDatos.extend(base_limpia)
+
+        print("╠══════════════════════════════════════════════════════════╣")
+        if duplicados_encontrados == 0:
+            print("║  [✓] La base de datos está limpia. No hay duplicados.    ║")
+        else:
+            print(f"║  [!] Limpieza finalizada. Eliminados: {duplicados_encontrados} registro(s).   ║")
+        print("╚══════════════════════════════════════════════════════════╝")
+
+    except Exception as e:
+        print("╔══════════════════════════════════════════════════════════╗")
+        print("║                  ERROR INESPERADO                        ║")
+        print("╠══════════════════════════════════════════════════════════╣")
+        print(f"║  Detalle: {e}")
+        print("╚══════════════════════════════════════════════════════════╝")
