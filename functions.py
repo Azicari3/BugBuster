@@ -306,7 +306,7 @@ def buscar_cliente():
         
         opcion = input("Seleccione una opción (0-4): ")
         
-        while not (opcion.isdigit()) and menu_range(int (0, opcion, 4)):
+        while not (opcion.isdigit() and menu_range(int(opcion), 0, 4)):
             print("Opción inválida. Ingresá un número del 0 al 4.")
             opcion = input("Seleccione una opción (0-4): ")
 
@@ -327,7 +327,7 @@ def buscar_cliente():
                 piso_buscado = input("Piso (Ej: PB o número): ").upper()
 
             dpto_buscado = input("Departamento (Ej: A o B): ").upper()
-            while not re.match(r"^[A-Z]{1,2}$", dpto_buscado):
+            while not re.match(r"^[A-Z0-9]{1,4}$", dpto_buscado):
                 print("Formato de departamento inválido.")
                 dpto_buscado = input("Departamento (Ej: A o B): ").upper()
             
@@ -355,7 +355,7 @@ def buscar_cliente():
                         
                         opcion_tratamiento = input("Seleccione una opción (1-5): ")
                         
-                        while not (opcion_tratamiento.isdigit() and menu_range(1,int(opcion_tratamiento), 5)):
+                        while not (opcion_tratamiento.isdigit() and menu_range(int(opcion_tratamiento), 1, 5)):
                             print("Opción inválida. Ingresá un número del 1 al 5.")
                             opcion_tratamiento = input("Seleccione una opción (1-5): ")
                             
@@ -377,8 +377,7 @@ def buscar_cliente():
                             tratamiento = "Todos"
                             precio_base = 30000
 
-                        if cliente[5] == "Trimestral":
-                            precio_base = precio_base * 0.90
+                        precio_base = calcular_precio_final(precio_base, cliente[5])
 
                         cliente[6].append(tratamiento)
                         cliente[7] += precio_base
@@ -406,7 +405,11 @@ def buscar_cliente():
                 print("No se encontraron clientes en ese barrio.")
 
         elif opcion == 3:
-            monto_buscado = float(input("Ingrese el monto a buscar: $"))
+            monto = input("Ingrese el monto a buscar: $")
+            while not monto.isdigit():
+                print("Por favor, ingrese un monto numérico válido.")
+                monto = input("Ingrese el monto a buscar: $")
+            monto_buscado = float(monto)
             print("\nResultados:")
             
             resultados_monto = list(filter(lambda cliente: int(cliente[7]) == int(monto_buscado), baseDeDatos))
