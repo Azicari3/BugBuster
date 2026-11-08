@@ -285,16 +285,6 @@ def registrarClientes():
             print("╠══════════════════════════════════════════════════════════╣") 
             agregar_otro = input("║OPCIÓN DE OPERADOR (S/N):  ").upper()
 
-    
-
-
-    
-
-
-  
-
-
-
 
 def buscar_cliente():
     """
@@ -302,7 +292,7 @@ def buscar_cliente():
     Entrada: baseDeDatos — lista principal donde se almacenan todos los registros.
     Salida: ninguno
     """
-    if len() == 0:
+    if len(baseDeDatos) == 0:
         print("No hay registros en el sistema.")
         return
 
@@ -616,3 +606,63 @@ def verExtremos(baseDeDatos):
         print(f"    ({len(registrosMinimo)} departamentos empatados en el menor cobro)")
 
     print(f"\nDiferencia entre el mayor y el menor: ${cobroMaximo - cobroMinimo:,.0f}")
+
+
+
+
+def eliminar_registros_duplicados(baseDeDatos):
+    """
+    Objetivo: Buscar registros con la misma dirección exacta (Calle y Depto) 
+    y eliminar las versiones más antiguas, conservando solo el último servicio.
+    Aplica: Conjuntos (set), Tuplas y Manejo de Excepciones.
+    """
+    if len(baseDeDatos) == 0:
+        print("╔══════════════════════════════════════════════════════════╗")
+        print("║                 BASE DE DATOS VACÍA                      ║")
+        print("╠══════════════════════════════════════════════════════════╣")
+        print("║  No hay registros cargados para analizar.                ║")
+        print("╚══════════════════════════════════════════════════════════╝")
+        return
+
+    direcciones_vistas = set()
+    base_limpia = []
+    duplicados_encontrados = 0
+
+    print()
+    print("╔══════════════════════════════════════════════════════════╗")
+    print("║           LIMPIEZA DE REGISTROS DUPLICADOS               ║")
+    print("╠══════════════════════════════════════════════════════════╣")
+
+    try:
+        for cliente in reversed(baseDeDatos):
+            # Leemos utilizando las claves de tu JSON ("street" y "dep")
+            calle = str(cliente.get("street", "")).strip().lower()
+            dep = str(cliente.get("dep", "")).strip().lower()
+
+            direccion_unica = (calle, dep)
+
+            if direccion_unica not in direcciones_vistas:
+                direcciones_vistas.add(direccion_unica)
+                base_limpia.append(cliente)
+            else:
+                duplicados_encontrados += 1
+                # Mostramos los duplicados borrados respetando mayúsculas/minúsculas originales
+                print(f"║ [X] Registro duplicado eliminado: {cliente.get('street')} (Dpto: {cliente.get('dep')})")
+
+        base_limpia.reverse()
+        baseDeDatos.clear()
+        baseDeDatos.extend(base_limpia)
+
+        print("╠══════════════════════════════════════════════════════════╣")
+        if duplicados_encontrados == 0:
+            print("║  [✓] La base de datos está limpia. No hay duplicados.    ║")
+        else:
+            print(f"║  [!] Limpieza finalizada. Eliminados: {duplicados_encontrados} registro(s).   ║")
+        print("╚══════════════════════════════════════════════════════════╝")
+
+    except Exception as e:
+        print("╔══════════════════════════════════════════════════════════╗")
+        print("║                  ERROR INESPERADO                        ║")
+        print("╠══════════════════════════════════════════════════════════╣")
+        print(f"║  Detalle: {e}")
+        print("╚══════════════════════════════════════════════════════════╝")
