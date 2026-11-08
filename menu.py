@@ -37,11 +37,11 @@ def main_menu():
         print("║  [5] Ranking de clientes por facturación                 ║")
         print("║  [6] Alerta de vencimiento de tratamientos               ║")
         print("║  [7] Generar presupuesto rápido                          ║")
-        print("║  [8] Eliminar registros duplicados                       ║") # <-- TU NUEVA OPCIÓN
-        print("║  [9] Salir del sistema                                   ║") # <-- Movido al 9
+        print("║  [8] Eliminar registros duplicados                       ║") 
+        print("║  [9] Salir del sistema                                   ║") 
         print("║                                                          ║")
         print("╠══════════════════════════════════════════════════════════╣")
-        print("║  [10] [PRUEBA] Cargar 5 departamentos de ejemplo         ║") # <-- Movido al 10
+        print("║  [10] [PRUEBA] Cargar 5 departamentos de ejemplo         ║") 
         print("╚══════════════════════════════════════════════════════════╝")
         menu_choice = input("OPCIÓN DE OPERADOR: ")
         
