@@ -1,5 +1,8 @@
 import re
 
+
+alfabeto = (r"^[a-zA-ZáéíóúüñÁÉÍÓÚÜÑ\s]+$")
+
 menu_range = lambda a,b,c: a <= b <= c 
 def validar_telefono(telefono):
     """

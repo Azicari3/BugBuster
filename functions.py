@@ -1,24 +1,25 @@
 from functools import reduce
 from validations import menu_range
 from validations import validar_telefono
+from validations import alfabeto
+from datetime import datetime
+import json
+
 import re
 def client_ranking(baseDeDatos):
     '''Objetivo: Ordenar los registros de mayor a menor por precio acumulado y mostrar el ranking.
     Entrada: baseDeDatos — lista principal donde se almacenan todos los registros.
-     '''
+    '''
     if len(baseDeDatos) == 0:
         print("No hay registros de clientes, volviendo al menu principal....")
         return
     else:
-        ranking = sorted(baseDeDatos, key = lambda cliente: cliente[7], reverse= True)
-        print()
+        ranking = sorted(baseDeDatos, key = lambda cliente: cliente["total"], reverse= True)
         print("\n---CLASIFICACIÓN DE CLIENTES POR FACTURACIÓN---\n")
-        print()
         contador = 1
         
-        for cliente in (ranking):
-            p =  "Si" if cliente[8] == True  else  "No"
-            print (f" {contador} Tel: {cliente[0]}, Barrio {cliente[1]}, Calle {cliente[2]}, Piso {cliente[3]}, Dpto {cliente[4]}, Contrato {cliente[5]}, Servicios: {cliente[6]}|  ${cliente[7]}, Premium: {p} ")
+        for cliente in ranking:
+            print (f" {contador} Tel: {cliente['telefono']}, Barrio {cliente['barrio']}, Calle {cliente['calle']}, Piso {cliente['piso']}, Dpto {cliente['dpto']}, Contrato {cliente['contrato']}, Servicios: {cliente['tratamientos']}|  ${cliente['total']}, Premium: {cliente['premium']} ")
             contador += 1
 
 
@@ -37,105 +38,282 @@ def calcular_precio_final(precio_base, contrato):
     if contrato == "Trimestral":
         return precio_base * APLICACIONES_TRIMESTRAL * DESCUENTO_TRIMESTRAL
     return precio_base
-
 def registrarClientes(baseDeDatos):
     """
     Objetivo: Solicitar datos, calcular costo y agregar registro a la base de datos.
     """
-    print("\n--- REGISTRO DE NUEVO SERVICIO ---")
+    print()
+    print("╔══════════════════════════════════════════════════════════╗")
+    print("║                    REGISTRO DE CLIENTE                   ║")
+    print("╠══════════════════════════════════════════════════════════╣")
+    print("║  LLene los datos a continuación.                         ║")
+    print("╚══════════════════════════════════════════════════════════╝")
 
-    telefono = input("Telefono del cliente: ")
+    telefono = input("║Teléfono del cliente: ")
     while not validar_telefono(telefono):
-        print("Formato invalido. Deben ser exactamente 10 numeros (Ej: 1145678901).")
-        telefono = input("Telefono del cliente: ")
+        print("╔══════════════════════════════════════════════════════════╗")
+        print("║                    FORMATO INVÁLIDO                      ║")
+        print("╠══════════════════════════════════════════════════════════╣")
+        print("║  Utilice únicamente números y no agregue el código       ║")
+        print("║  de país. (Ej: 1145678901).                              ║")   
+        print("╚══════════════════════════════════════════════════════════╝")
+        telefono = input("║Teléfono del cliente: ")
 
-    barrio = input("Barrio: ").title()
+    barrio = input("║Barrio: ").title()
     while barrio == "":
-        print("El barrio no puede estar vacio.")
-        barrio = input("Barrio: ").title()
-    calle = input("Calle: ").title()
+        print("╔══════════════════════════════════════════════════════════╗")
+        print("║                    FORMATO INVÁLIDO                      ║")
+        print("╠══════════════════════════════════════════════════════════╣")
+        print("║  Este campo es obligatorio.                              ║")
+        print("╚══════════════════════════════════════════════════════════╝")
+        barrio = input("║Barrio: ").title()
+    calle = input("║Calle: ").title()
     while calle == "":
-        print("La calle no puede estar vacia.")
-        calle = input("Calle: ").title()
-    dptos = input("Cantidad de departamentos a fumigar: ")
-    while not (dptos.isdigit() and int(dptos) > 0):
-        print("Ingrese un numero mayor a 0.")
-        dptos = input("Cantidad de departamentos a fumigar: ")
-    dptos = int(dptos)
-
-    for i in range(dptos):
-        print(f"--- Ingresando datos del Dpto {i+1} de {dptos} ---")
-        piso = input("Piso: ").upper()
-        while piso == "":
-            print("El piso no puede estar vacio.")
-            piso = input("Piso: ").upper()
-        dpto = input("Departamento: ").upper()
-        while dpto == "":
-            print("El departamento no puede estar vacio.")
-            dpto = input("Departamento: ").upper()
-            
-        print("Tipo de contrato:")
-        print("  1 - Trimestral (3 aplicaciones, 10% de descuento)")
-        print("  2 - Puntual")
-        opcion_contrato = input("Seleccione una opción (1-2): ")
-        while opcion_contrato != "1" and opcion_contrato != "2":
-            print("Opción invalida. Ingrese 1 o 2.")
-            opcion_contrato = input("Seleccione una opción (1-2): ")
-        if opcion_contrato == "1":
-            contrato = "Trimestral"
-        else:
-            contrato = "Puntual"
-
-        precio_acumulado_depto = 0
-        lista_tratamientos = []
-        agregar_otro = "S"
-        while agregar_otro == "S":
-            print("Tipo de tratamiento:")
-            print("  1 - Roedores   ($10.000/depto)")
-            print("  2 - Cucarachas ($12.000/depto)")
-            print("  3 - Hormigas   ($11.000/depto)")
-            print("  4 - Generales  ($20.000/depto)")
-            print("  5 - Todos      ($30.000/depto)")
-            opcion_tratamiento = input("Seleccione una opción (1-5): ")
-            while opcion_tratamiento not in ["1", "2", "3", "4", "5"]:
-                print("Opcion invalida. Ingrese un numero del 1 al 5.")
-                opcion_tratamiento = input("Seleccione una opcion (1-5): ")
+        print("╔══════════════════════════════════════════════════════════╗")
+        print("║                    FORMATO INVÁLIDO                      ║")
+        print("╠══════════════════════════════════════════════════════════╣")
+        print("║  Este campo es obligatorio.                              ║")
+        print("╚══════════════════════════════════════════════════════════╝")
+        calle = input("║Calle: ").title()
+    while True:
+        try:
+            print()
+            print("╔══════════════════════════════════════════════════════════╗")
+            print("║                 TIPO DE DOMICILIO                        ║")
+            print("╠══════════════════════════════════════════════════════════╣")
+            print("║  [1] Casa                                                ║")
+            print("║  [2] Departamento /Propiedad Horizontal                  ║")
+            print("╚══════════════════════════════════════════════════════════╝")      
+            tipo_dom = int(input("║OPCIÓN DE OPERADOR:"))
+            while  tipo_dom != 1 and tipo_dom != 2:
                 
-            if opcion_tratamiento == "1":
-                tratamiento = "Roedores"
-                precio_base = 10000
-            elif opcion_tratamiento == "2":
-                tratamiento = "Cucarachas"
-                precio_base = 12000
-            elif opcion_tratamiento == "3":
-                tratamiento = "Hormigas"
-                precio_base = 11000
-            elif opcion_tratamiento == "4":
-                tratamiento = "Generales"
-                precio_base = 20000
-            elif opcion_tratamiento == "5":
-                tratamiento = "Todos"
-                precio_base = 30000
+                print("╔══════════════════════════════════════════════════════════╗")
+                print("║                    FORMATO INVÁLIDO                      ║")
+                print("╠══════════════════════════════════════════════════════════╣")
+                print("║  Elija una opción existente.                             ║")
+                print("╚══════════════════════════════════════════════════════════╝")
+                               
+                
+                print("╔══════════════════════════════════════════════════════════╗")
+                print("║                  TIPO DE DOMICILIO                       ║")
+                print("╠══════════════════════════════════════════════════════════╣")
+                print("║  [1] Casa                                                ║")
+                print("║  [2] Departamento /Propiedad Horizontal                  ║")
+                print("╚══════════════════════════════════════════════════════════╝")      
+                tipo_dom = int(input("║OPCIÓN DE OPERADOR:"))
+                    
+            if tipo_dom == 2:
+                print()
+                print("╔══════════════════════════════════════════════════════════╗")
+                print("║                  DATOS DEL DEPARTAMENTO                  ║")
+                print("╠══════════════════════════════════════════════════════════╣")
+                dptos = int(input("║Cantidad de departamentos a fumigar: "))
+                while dptos <= 0:
+                    print("╔══════════════════════════════════════════════════════════╗")
+                    print("║                    FORMATO INVÁLIDO                      ║")
+                    print("╠══════════════════════════════════════════════════════════╣")
+                    print("║  Elija una opción existente.                             ║")
+                    print("╚══════════════════════════════════════════════════════════╝")
+                    print("╔══════════════════════════════════════════════════════════╗")
+                    print("║                  DATOS DEL DEPARTAMENTO                  ║")
+                    print("╠══════════════════════════════════════════════════════════╣")
+                    dptos = int(input("║Cantidad de departamentos a fumigar: "))
+                dptos_cargar = []
+                
+                for i in range(dptos):
+                    print()
+                    print("╔══════════════════════════════════════════════════════════╗")
+                    print(f"          ---DEPARTAMENTO {i+1} DE {dptos} ---            ")
+                    print("╠══════════════════════════════════════════════════════════╣")
+                    
+                    piso = input("║Piso: ").upper()
+                    while piso == "":
+                        print("║EL PISO NO PUEDE ESTAR VACÍO║")
+                        piso = input("Piso: ").upper()
+                    dpto = input("║Departamento: ").upper()
+                    dptos_cargar.append(f"{piso}{dpto}")
+                    while dpto == "":
+                            print("║EL DEPARTAMENTONO PUEDE ESTAR VACÍO║")
+                            dpto = input("║Departamento: ").upper()
+                break
+            if tipo_dom == 1:
+                dptos_cargar = "N/A"
+                piso = ""
+                print("╔══════════════════════════════════════════════════════════╗")
+                print("║           ║║║║║║║  SELECCIONASTE CASA  ║║║║║║║║          ║")
+                print("╠══════════════════════════════════════════════════════════╣")
+                break
+        except ValueError:
+                    print("╔══════════════════════════════════════════════════════════╗")
+                    print("║                    FORMATO INVÁLIDO                      ║")
+                    print("╠══════════════════════════════════════════════════════════╣")
+                    print("║  Ingrese un número entero.                               ║")
+                    print("╚══════════════════════════════════════════════════════════╝")
+            
+    print()
+    print()
+    print("╔══════════════════════════════════════════════════════════╗")
+    print("║                    TIPO DE CONTRATACIÓN                  ║")
+    print("╠══════════════════════════════════════════════════════════╣")
+    print("║  [1] Trimestral (10% Descuento)                          ║")
+    print("║  [2] Puntual                                             ║")
+    print("║══════════════════════════════════════════════════════════║")
+    print("║ La contratación trimestral incluye 3 meses de control    ║") 
+    print("║ y fumigación con un 10% de descuento sobre el total.     ║")
+    print("╠══════════════════════════════════════════════════════════╣")
+    opcion_contrato = input("║OPCIÓN DE OPERADOR: ")
+    while opcion_contrato != "1" and opcion_contrato != "2":
+        print("╔══════════════════════════════════════════════════════════╗")
+        print("║                    FORMATO INVÁLIDO                      ║")
+        print("╠══════════════════════════════════════════════════════════╣")
+        print("║  Ingrese una opción existente.                           ║")
+        print("╚══════════════════════════════════════════════════════════╝")
+        opcion_contrato = input("Seleccione una opción (1-2): ")
+    if opcion_contrato == "1":
+        contrato = "Trimestral"
+    else:
+        contrato = "Puntual"
 
-            precio_acumulado_depto += precio_base
-            lista_tratamientos.append(tratamiento)
+    precio_acumulado_depto = 0
+    lista_tratamientos = []
+    agregar_otro = "S"
+    while agregar_otro == "S":
+        print("╔══════════════════════════════════════════════════════════╗")
+        print("║               SELECCIONE TRATAMIENTO                     ║")
+        print("╠══════════════════════════════════════════════════════════╣")
+        print("║  [1]Roedores   ($10.000/depto)                           ║")
+        print("║  [2]Cucarachas ($12.000/depto)                           ║")
+        print("║  [3]Hormigas   ($11.000/depto)                           ║") 
+        print("║  [4]Generales  ($20.000/depto)                           ║")
+        print("║  [5]Todos      ($30.000/depto)                           ║")
+        print("╚══════════════════════════════════════════════════════════╝")
+        
 
-            if tratamiento == "Todos":
-                agregar_otro = "N"
-            else:
-                agregar_otro = input("¿Desea agregar otro tratamiento a este depto? (S/N): ").upper()
+        opcion_tratamiento = input("║OPCIÓN DE OPERADOR: ")
+        while opcion_tratamiento not in ["1", "2", "3", "4", "5"]:
+            print("╔══════════════════════════════════════════════════════════╗")
+            print("║                    FORMATO INVÁLIDO                      ║")
+            print("╠══════════════════════════════════════════════════════════╣")
+            print("║  Ingrese una opción existente.                           ║")
+            print("╚══════════════════════════════════════════════════════════╝")
+            opcion_tratamiento = input("║OPCIÓN DE OPERADOR: ")
+            
+            
+        print("╔══════════════════════════════════════════════════════════╗")
+        print("║     Nombre y apellido del cliente/persona jurídica       ║")
+        print("╠══════════════════════════════════════════════════════════╣")          
+        client_name = (input("║OPCIÓN OPERADOR: "))
+        while not re.match(alfabeto,client_name):
+            print()
+            print("╔══════════════════════════════════════════════════════════╗")
+            print("║                    FORMATO INVÁLIDO                      ║")
+            print("╠══════════════════════════════════════════════════════════╣")
+            print("║  Introduzca únicamente texto.                            ║")
+            print("╚══════════════════════════════════════════════════════════╝")   
+            print()
+            print()
+            print("╔══════════════════════════════════════════════════════════╗")
+            print("║     Nombre y apellido del cliente/persona jurídica       ║")
+            print("╠══════════════════════════════════════════════════════════╣")          
+            client_name = (input("║OPCIÓN OPERADOR: "))
+       
+            
+       
+        if opcion_tratamiento == "1":
+            tratamiento = "Roedores"
+            precio_base = 10000
+        elif opcion_tratamiento == "2":
+            tratamiento = "Cucarachas"
+            precio_base = 12000
+        elif opcion_tratamiento == "3":
+            tratamiento = "Hormigas"
+            precio_base = 11000
+        elif opcion_tratamiento == "4":
+            tratamiento = "Generales"
+            precio_base = 20000
+        elif opcion_tratamiento == "5":
+            tratamiento = "Todos"
+            precio_base = 30000
 
+        precio_acumulado_depto += precio_base
+        lista_tratamientos.append(tratamiento)
         precio_final = calcular_precio_final(precio_acumulado_depto, contrato)
-
-        cliente_premium = False
+        cliente_premium = "No"
         if precio_final >= 25000:
-            cliente_premium = True
+            cliente_premium = "Si"
 
-        nuevo_registro = [telefono, barrio, calle, piso, dpto, contrato, lista_tratamientos, precio_final, cliente_premium]
-        baseDeDatos.append(nuevo_registro)
-        print(f"Registro exitoso. Total a cobrar a este depto: ${precio_final:,.0f}")
-        if cliente_premium:
-            print("*** ¡Servicio clasificado como Premium! ***")
+         
+        print("╔══════════════════════════════════════════════════════════════╗")
+        print("║     //////TRATAMIENTO REGISTRADO CORRECTAMENTE               ║")
+        print("╠══════════════════════════════════════════════════════════════╣") 
+        print(f"║ -A nombre de {client_name}                                   ")                
+        print(f"║ -Teléfono:  {telefono}                                       ")
+        print(f"║ -Barrio: {barrio}                                            ")
+        print(f"║ -Calle: {calle}                                              ")
+        print(f"║ -dpto: {dptos_cargar}                                                ")
+        print(f"║ -Contrato: {contrato}                                        ")
+        print(f"║ -Tratamientos: {lista_tratamientos}                          ")
+        print(f"║ -Premiun: {cliente_premium}                                  ")
+        print(F"╠═════════════════════════════════════════════════════════════╣") 
+        print(f"║ PRECIO FINAL: ARS$ {precio_final}                                 ")
+        print(F"╚═════════════════════════════════════════════════════════════╝")
+        
+
+
+    # ESTO QUEDA ADENTRO DEL WHILE (Controla si suma más tratamientos)
+        if tratamiento == "Todos":
+            agregar_otro = "N"
+        else:
+            print("╔══════════════════════════════════════════════════════════╗")
+            print("║               AÑADIR OTRO TRATAMIENTO?                   ║")
+            print("╠══════════════════════════════════════════════════════════╣") 
+            agregar_otro = input("║OPCIÓN DE OPERADOR (S/N):  ").upper()
+
+
+
+
+
+    fecha_actual_str = datetime.now().strftime("%d/%m/%Y")
+    try:
+        print("╔══════════════════════════════════════════════════════════╗")
+        print("║                    FECHA DEL SERVICIO                    ║")
+        print("╠══════════════════════════════════════════════════════════╣")
+        ingreso_fecha = input("║ Fecha (DD/MM/YYYY) o presione ENTER para HOY: ").strip()
+        if ingreso_fecha:
+            fecha_valida = datetime.strptime(ingreso_fecha, "%d/%m/%Y")
+            fecha_servicio_str = fecha_valida.strftime("%d/%m/%Y")
+        else:
+            fecha_servicio_str = fecha_actual_str
+    except ValueError:
+        print("║ Formato inválido. Se utilizará la fecha de hoy.          ║")
+        fecha_servicio_str = fecha_actual_str
+    print("╚══════════════════════════════════════════════════════════╝")
+
+    # Estructura final en DICCIONARIO
+    nuevo_registro = {
+        "telefono": telefono,
+        "barrio": barrio,
+        "calle": calle,
+        "piso": piso,
+        "dpto": dptos_cargar, 
+        "contrato": contrato,
+        "tratamientos": lista_tratamientos,
+        "total": precio_final,
+        "premium": cliente_premium,
+        "fecha_servicio": fecha_servicio_str  
+    }
+
+    baseDeDatos.append(nuevo_registro)
+
+
+    # Guardado JSON de TODA la base de datos junta
+    try:
+        import json
+        archivo = open("client_db.json", "w", encoding="utf-8")
+        json.dump(baseDeDatos, archivo, indent=4) 
+        archivo.close() 
+    except Exception as e:
+        print(f"Error al guardar en JSON: {e}")
 
 
 
@@ -145,149 +323,168 @@ def buscar_cliente(baseDeDatos):
     Entrada: baseDeDatos — lista principal donde se almacenan todos los registros.
     Salida: ninguno
     """
-    if len(baseDeDatos) == 0:
-        print("No hay registros en el sistema.")
-        return
+    try:
+        if len(baseDeDatos) == 0:
+            print("No hay registros en el sistema.")
+            return
 
-    while True:
-        print("\n--- BUSCAR CLIENTE ---")
-        print("1. Buscar por Calle, Piso y Dpto (Permite agregar servicios)")
-        print("2. Buscar por Barrio")
-        print("3. Buscar por Monto exacto")
-        print("4. Buscar por Teléfono")
-        print("0. Volver al menú principal")
-        
-        opcion = input("Seleccione una opción (0-4): ")
-        
-        while not (opcion.isdigit() and menu_range(0, int(opcion), 4)):
-            print("Opción inválida. Ingresá un número del 0 al 4.")
-            opcion = input("Seleccione una opción (0-4): ")
-
-        opcion = int(opcion)
-
-        if opcion == 0:
-            break
+        while True:
+            print("╔═══════════════════════════════════════════════════════════════╗")
+            print("║                 BÚSQUEDA DE CLIENTES                          ║")
+            print("╠═══════════════════════════════════════════════════════════════╣")
+            print("║ [1] Buscar por Calle, Piso y Dpto (Permite agregar servicios) ║")          
+            print("║ [2] Buscar por barrio                                         ║")
+            print("║ [3] Buscar por importe                                        ║")
+            print("║ [4] Buscar por teléfono                                       ║")
+            print("║ [0] Regresar al menú                                          ║")
+            print("╠═══════════════════════════════════════════════════════════════╣")
             
-        elif opcion == 1:
-            calle_buscada = input("Calle: ").title()
-            while calle_buscada == "":
-                print("La calle no puede estar vacía.")
-                calle_buscada = input("Calle: ").title()
+            opcion = input("║OPCIÓN OPERADOR: ")
             
-            piso_buscado = input("Piso (Ej: PB o número): ").upper()
-            while not re.match(r"^(PB|\d{1,2})$", piso_buscado):
-                print("Formato de piso inválido.")
-                piso_buscado = input("Piso (Ej: PB o número): ").upper()
+            while not (opcion.isdigit() and menu_range(0, int(opcion), 4)):
+                print("╔══════════════════════════════════════════════════════════╗")
+                print("║                    FORMATO INVÁLIDO                      ║")
+                print("╠══════════════════════════════════════════════════════════╣")
+                print("║  Elija una opción existente (0 al 4).                    ║")
+                print("╚══════════════════════════════════════════════════════════╝")
+                opcion = input("║OPCIÓN OPERADOR: ")
 
-            dpto_buscado = input("Departamento (Ej: A o B): ").upper()
-            while not re.match(r"^[A-Z]{1,2}$", dpto_buscado):
-                print("Formato de departamento inválido.")
-                dpto_buscado = input("Departamento (Ej: A o B): ").upper()
-            
-            encontrado = False
+            opcion = int(opcion)
 
-            for cliente in baseDeDatos:
-                if cliente[2] == calle_buscada and cliente[3] == piso_buscado and cliente[4] == dpto_buscado:
-                    encontrado = True
-                    print(f"\nCalle: {cliente[2]} | Piso: {cliente[3]} | Dpto: {cliente[4]}")
-                    print(f"Tratamientos actuales: {cliente[6]}")
-                    print(f"Total a cobrar: ${cliente[7]:,.0f}")
+            if opcion == 0:
+                break
+                
+            elif opcion == 1:
+                calle_buscada = input("║CALLE: ").title()
+                while calle_buscada == "":
+                    print("╔══════════════════════════════════════════════════════════╗")
+                    print("║                    FORMATO INVÁLIDO                      ║")
+                    print("╠══════════════════════════════════════════════════════════╣")
+                    print("║  El campo no puede estar vacío.                          ║")
+                    print("╚══════════════════════════════════════════════════════════╝")
+                    calle_buscada = input("║CALLE: ").title()
+                
+                piso_buscado = input("║Piso (Ej: PB o número): ").upper()
+                while not re.match(r"^(PB|\d{1,2})$", piso_buscado):
+                    print("╔══════════════════════════════════════════════════════════╗")
+                    print("║                    FORMATO INVÁLIDO                      ║")
+                    print("╠══════════════════════════════════════════════════════════╣")
+                    print("║  Formato de piso inválido.                               ║")
+                    print("╚══════════════════════════════════════════════════════════╝")
+                    piso_buscado = input("║Piso (Ej: PB o número): ").upper()
 
-                    agregar = input("\n¿Desea agregar un nuevo servicio? (S/N): ").upper()
-                    while agregar != "S" and agregar != "N":
-                        print("Opción inválida. Ingresá S o N.")
-                        agregar = input("¿Desea agregar otro tratamiento a este depto? (S/N): ").upper()
-                        
-                    if agregar == "S":
-                        print("Tipo de tratamiento:")
-                        print("  1 - Roedores   ($10.000/depto)")
-                        print("  2 - Cucarachas ($12.000/depto)")
-                        print("  3 - Hormigas   ($11.000/depto)")
-                        print("  4 - Generales  ($20.000/depto)")
-                        print("  5 - Todos      ($30.000/depto)")
-                        
-                        opcion_tratamiento = input("Seleccione una opción (1-5): ")
-                        
-                        while not (opcion_tratamiento.isdigit() and menu_range(1,int(opcion_tratamiento), 5)):
-                            print("Opción inválida. Ingresá un número del 1 al 5.")
+                dpto_buscado = input("║Departamento (Ej: A o B): ").upper()
+                
+                encontrado = False
+
+                for cliente in baseDeDatos:
+                    if cliente["calle"] == calle_buscada and cliente["piso"] == piso_buscado and (dpto_buscado in cliente["dpto"] or cliente["dpto"] == dpto_buscado):
+                        encontrado = True
+                        print(f"\nCalle: {cliente['calle']} | Piso: {cliente['piso']} | Dpto: {cliente['dpto']}")
+                        print(f"Tratamientos actuales: {cliente['tratamientos']}")
+                        print(f"Total a cobrar: ${cliente['total']:,.0f}")
+
+                        agregar = input("\n¿Desea agregar un nuevo servicio? (S/N): ").upper()
+                        while agregar != "S" and agregar != "N":
+                            print("Opción inválida. Ingresá S o N.")
+                            agregar = input("¿Desea agregar otro tratamiento a este depto? (S/N): ").upper()
+                            
+                        if agregar == "S":
+                            print("Tipo de tratamiento:")
+                            print("  1 - Roedores   ($10.000/depto)")
+                            print("  2 - Cucarachas ($12.000/depto)")
+                            print("  3 - Hormigas   ($11.000/depto)")
+                            print("  4 - Generales  ($20.000/depto)")
+                            print("  5 - Todos      ($30.000/depto)")
+                            
                             opcion_tratamiento = input("Seleccione una opción (1-5): ")
                             
-                        opcion_tratamiento = int(opcion_tratamiento)
+                            while not (opcion_tratamiento.isdigit() and menu_range(1, int(opcion_tratamiento), 5)):
+                                print("Opción inválida. Ingresá un número del 1 al 5.")
+                                opcion_tratamiento = input("Seleccione una opción (1-5): ")
+                                
+                            opcion_tratamiento = int(opcion_tratamiento)
 
-                        if opcion_tratamiento == 1:
-                            tratamiento = "Roedores"
-                            precio_base = 10000
-                        elif opcion_tratamiento == 2:
-                            tratamiento = "Cucarachas"
-                            precio_base = 12000
-                        elif opcion_tratamiento == 3:
-                            tratamiento = "Hormigas"
-                            precio_base = 11000
-                        elif opcion_tratamiento == 4:
-                            tratamiento = "Generales"
-                            precio_base = 20000
-                        elif opcion_tratamiento == 5:
-                            tratamiento = "Todos"
-                            precio_base = 30000
+                            if opcion_tratamiento == 1:
+                                tratamiento = "Roedores"
+                                precio_base = 10000
+                            elif opcion_tratamiento == 2:
+                                tratamiento = "Cucarachas"
+                                precio_base = 12000
+                            elif opcion_tratamiento == 3:
+                                tratamiento = "Hormigas"
+                                precio_base = 11000
+                            elif opcion_tratamiento == 4:
+                                tratamiento = "Generales"
+                                precio_base = 20000
+                            elif opcion_tratamiento == 5:
+                                tratamiento = "Todos"
+                                precio_base = 30000
 
-                        precio_servicio = calcular_precio_final(precio_base, cliente[5])
+                            precio_servicio = calcular_precio_final(precio_base, cliente["contrato"])
 
-                        cliente[6].append(tratamiento)
-                        cliente[7] += precio_servicio
+                            cliente["tratamientos"].append(tratamiento)
+                            cliente["total"] += precio_servicio
 
-                        if cliente[7] >= 25000:
-                            cliente[8] = True
-                            print("*** ¡Por este monto el cliente ahora es Premium! ***")
+                            if cliente["total"] >= 25000:
+                                cliente["premium"] = "Si"
+                                print("*** ¡Por este monto el cliente ahora es Premium! ***")
 
-                        print(f"\n¡Servicio agregado! Nuevo total a cobrar: ${cliente[7]:,.0f}")
-                    break
+                            print(f"\n¡Servicio agregado! Nuevo total a cobrar: ${cliente['total']:,.0f}")
+                        break
 
-            if not encontrado:
-                print("No se encontró ningún cliente con esa dirección.")
+                if not encontrado:
+                    print("No se encontró ningún cliente con esa dirección.")
 
-        elif opcion == 2:
-            barrio_buscado = input("Ingrese el Barrio a buscar: ").title()
-            print("\nResultados:")
-            
-            resultados_barrio = list(filter(lambda cliente: cliente[1] == barrio_buscado, baseDeDatos))
+            elif opcion == 2:
+                barrio_buscado = input("Ingrese el Barrio a buscar: ").title()
+                print("\nResultados:")
+                resultados_barrio = list(filter(lambda cliente: cliente["barrio"] == barrio_buscado, baseDeDatos))
 
-            if len(resultados_barrio) > 0:
-                for cliente in resultados_barrio:
-                    print(f"- Calle: {cliente[2]} | Piso: {cliente[3]} | Dpto: {cliente[4]} | Total: ${cliente[7]:,.0f}")
-            else:
-                print("No se encontraron clientes en ese barrio.")
+                if len(resultados_barrio) > 0:
+                    for cliente in resultados_barrio:
+                        print(f"- Calle: {cliente['calle']} | Piso: {cliente['piso']} | Dpto: {cliente['dpto']} | Total: ${cliente['total']:,.0f}")
+                else:
+                    print("No se encontraron clientes en ese barrio.")
 
-        elif opcion == 3:
-            monto_buscado = input("Ingrese el monto a buscar: $")
-            while not monto_buscado.replace(".", "", 1).isdigit():
-                print("Monto inválido. Ingresá un número.")
+            elif opcion == 3:
                 monto_buscado = input("Ingrese el monto a buscar: $")
-            monto_buscado = float(monto_buscado)
-            print("\nResultados:")
-            
-            resultados_monto = list(filter(lambda cliente: int(cliente[7]) == int(monto_buscado), baseDeDatos))
+                while not monto_buscado.replace(".", "", 1).isdigit():
+                    print("Monto invalido. Ingrese un numero.")
+                    monto_buscado = input("Ingrese el monto a buscar: $")
+                monto_buscado = float(monto_buscado)
+                print("\nResultados:")
+                resultados_monto = list(filter(lambda cliente: int(cliente["total"]) == int(monto_buscado), baseDeDatos))
 
-            if len(resultados_monto) > 0:
-                for cliente in resultados_monto:
-                    print(f"- Barrio: {cliente[1]} | Calle: {cliente[2]} | Piso: {cliente[3]} | Dpto: {cliente[4]} | Total: ${cliente[7]:,.0f}")
-            else:
-                print("No se encontraron clientes con ese monto.")
+                if len(resultados_monto) > 0:
+                    for cliente in resultados_monto:
+                        print(f"- Barrio: {cliente['barrio']} | Calle: {cliente['calle']} | Piso: {cliente['piso']} | Dpto: {cliente['dpto']} | Total: ${cliente['total']:,.0f}")
+                else:
+                    print("No se encontraron clientes con ese monto.")
 
-        elif opcion == 4:
-            telefono_buscado = input("Ingrese el teléfono a buscar (10 dígitos): ")
-            while not validar_telefono(telefono_buscado):
-                print("Formato inválido. Deben ser exactamente 10 números.")
+            elif opcion == 4:
                 telefono_buscado = input("Ingrese el teléfono a buscar (10 dígitos): ")
-            
-            print("\nResultados:")
-            resultados_telefono = list(filter(lambda cliente: cliente[0] == telefono_buscado, baseDeDatos))
+                while not validar_telefono(telefono_buscado):
+                    print("Formato inválido. Deben ser exactamente 10 números.")
+                    telefono_buscado = input("Ingrese el teléfono a buscar (10 dígitos): ")
+                
+                print("\nResultados:")
+                resultados_telefono = list(filter(lambda cliente: cliente["telefono"] == telefono_buscado, baseDeDatos))
 
-            if len(resultados_telefono) > 0:
-                for cliente in resultados_telefono:
-                    print(f"- Teléfono: {cliente[0]} | Barrio: {cliente[1]} | Calle: {cliente[2]} | Piso: {cliente[3]} | Dpto: {cliente[4]} | Total: ${cliente[7]:,.0f}")
-            else:
-                print("No se encontró ningún cliente con ese teléfono.")
+                if len(resultados_telefono) > 0:
+                    for cliente in resultados_telefono:
+                        print(f"- Teléfono: {cliente['telefono']} | Barrio: {cliente['barrio']} | Calle: {cliente['calle']} | Piso: {cliente['piso']} | Dpto: {cliente['dpto']} | Total: ${cliente['total']:,.0f}")
+                else:
+                    print("No se encontró ningún cliente con ese teléfono.")
 
+    except Exception:
+        print("╔══════════════════════════════════════════════════════════╗")
+        print("║   |||||||||||||||||ERROR DE PROGRAMA |||||||||||||||||   ║")
+        print("╠══════════════════════════════════════════════════════════╣")
+        print("║  Se detectó una corrupción en los archivos del programa. ║")          
+        print("║  Porfavor reinstale el programa o pongase en contacto    ║")
+        print("║  con su soporte técnico.                                 ║")
+        print("╠══════════════════════════════════════════════════════════╣")
 
 def obtenerCobros(baseDeDatos):
     """
@@ -295,7 +492,7 @@ def obtenerCobros(baseDeDatos):
     Entrada: baseDeDatos — lista de registros del sistema.
     Salida: lista con los importes cobrados a cada departamento.
     """
-    return list(map(lambda registro: registro[7], baseDeDatos))
+    return list(map(lambda registro: registro["total"], baseDeDatos))
 
 
 def calcularTotal(cobros):
@@ -326,7 +523,7 @@ def contarTratamientos(baseDeDatos):
     Entrada: baseDeDatos — lista de registros del sistema.
     Salida: cantidad total de tratamientos aplicados.
     """
-    cantidades = list(map(lambda registro: len(registro[6]), baseDeDatos))
+    cantidades = list(map(lambda registro: len(registro["tratamientos"]), baseDeDatos))
     return calcularTotal(cantidades)
 
 
@@ -336,7 +533,7 @@ def filtrarPorContrato(baseDeDatos, contrato):
     Entrada: baseDeDatos — lista de registros del sistema; contrato — "Trimestral" o "Puntual".
     Salida: lista nueva con los registros de ese contrato.
     """
-    return list(filter(lambda registro: registro[5] == contrato, baseDeDatos))
+    return list(filter(lambda registro: registro["contrato"] == contrato, baseDeDatos))
 
 
 def filtrarPremium(baseDeDatos):
@@ -345,8 +542,7 @@ def filtrarPremium(baseDeDatos):
     Entrada: baseDeDatos — lista de registros del sistema.
     Salida: lista nueva con los registros Premium.
     """
-    return list(filter(lambda registro: registro[8] == True, baseDeDatos))
-
+    return list(filter(lambda registro: registro["premium"] == "Si", baseDeDatos))
 
 def mostrarResumenContrato(baseDeDatos, contrato):
     """
@@ -421,7 +617,7 @@ def filtrarPorCobro(baseDeDatos, importe):
     Entrada: baseDeDatos — lista de registros del sistema; importe — monto a buscar.
     Salida: lista nueva con los registros que cobraron ese importe.
     """
-    return list(filter(lambda registro: registro[7] == importe, baseDeDatos))
+    return list(filter(lambda registro: registro["total"] == importe, baseDeDatos))
 
 
 def mostrarDirecciones(registros):
@@ -431,8 +627,7 @@ def mostrarDirecciones(registros):
     Salida: ninguno
     """
     for registro in registros:
-        print(f"    {registro[2]} | Piso {registro[3]} | Dpto {registro[4]} | Barrio: {registro[1]} | Contrato: {registro[5]}")
-
+        print(f"    {registro['calle']} | Piso {registro['piso']} | Dpto {registro['dpto']} | Barrio: {registro['barrio']} | Contrato: {registro['contrato']}")
 
 def verExtremos(baseDeDatos):
     """
@@ -462,3 +657,73 @@ def verExtremos(baseDeDatos):
         print(f"    ({len(registrosMinimo)} departamentos empatados en el menor cobro)")
 
     print(f"\nDiferencia entre el mayor y el menor: ${cobroMaximo - cobroMinimo:,.0f}")
+
+def obtener_lista_vencimientos(baseDeDatos, fecha_consulta=None):
+    if fecha_consulta is None:
+        fecha_consulta = datetime.now()
+
+    alertas = []
+    telefonos_unicos = set()
+
+    for cliente in baseDeDatos:
+        fecha_str = cliente.get("fecha_servicio", "01/08/2026")
+        
+        try:
+            fecha_dt = datetime.strptime(fecha_str, "%d/%m/%Y")
+        except ValueError:
+            fecha_dt = datetime.now()
+
+        dias_transcurridos = (fecha_consulta - fecha_dt).days
+        limite_dias = 90 if cliente.get("contrato") == "Trimestral" else 30
+
+        if dias_transcurridos >= limite_dias:
+            registro_alerta = (
+                cliente.get("telefono"),
+                f"{cliente.get('calle')} ({cliente.get('barrio')})",
+                cliente.get("contrato"),
+                fecha_str,
+                dias_transcurridos
+            )
+            alertas.append(registro_alerta)
+            telefonos_unicos.add(cliente.get("telefono"))
+
+    return alertas, telefonos_unicos
+
+
+def alerta_tratamientos_a_vencer(baseDeDatos):
+    if not baseDeDatos:
+        print("\n[!] No hay clientes registrados en la base de datos.")
+        return
+
+    print("\n==================================================")
+    print("    CONTROL DE VENCIMIENTOS Y RE-FUMIGACIÓN       ")
+    print("==================================================")
+
+    try:
+        ingreso = input("Ingrese la fecha de consulta (DD/MM/YYYY) o presione ENTER para HOY: ").strip()
+        if ingreso:
+            fecha_consulta = datetime.strptime(ingreso, "%d/%m/%Y")
+        else:
+            fecha_consulta = datetime.now()
+    except ValueError:
+        print("[!] Formato de fecha inválido. Se utilizará la fecha del día de hoy.")
+        fecha_consulta = datetime.now()
+
+    alertas, telefonos = obtener_lista_vencimientos(baseDeDatos, fecha_consulta)
+
+    if not alertas:
+        print(f"\n[✓] Todos los servicios están al día a la fecha {fecha_consulta.strftime('%d/%m/%Y')}.")
+    else:
+        print(f"\n[!] Clientes a contactar para renovación ({len(alertas)}):")
+        print("-" * 75)
+        print(f"{'TELÉFONO':<15} | {'DIRECCIÓN':<25} | {'CONTRATO':<12} | {'FECHA':<10} | {'DÍAS':<5}")
+        print("-" * 75)
+        
+        for tel, dir_completa, contrato, f_str, dias in alertas:
+            print(f"{tel:<15} | {dir_completa:<25} | {contrato:<12} | {f_str:<10} | {dias} días")
+            
+        print("-" * 75)
+        
+        print("\nListado único de WhatsApp / Teléfonos a llamar:")
+        for t in telefonos:
+            print(f" -> {t}")
