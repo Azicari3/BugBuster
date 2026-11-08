@@ -16,12 +16,12 @@ def menu_art():
 def main_menu():
     
     baseDeDatos = []
-    # Cargar base de datos existente al iniciar el programa
+    
     try:
         with open("client_db.json", "r", encoding="utf-8") as archivo:
             baseDeDatos = json.load(archivo)
     except Exception:
-        pass # Si el archivo no existe, arranca con una base de datos vacía
+        pass 
 
     while True:
         menu_art()
@@ -66,11 +66,11 @@ def main_menu():
                 elif choice == 7:
                     f.generarPresupuesto()
                 elif choice == 8:
-                    f.eliminar_registros_duplicados(baseDeDatos) # <-- LLAMADA A TU FUNCIÓN
+                    f.eliminar_registros_duplicados(baseDeDatos) 
                 elif choice == 9:
                     print("Cerrando el sistema. ¡Hasta la próxima!")
                     break
-                elif choice == 10: # <-- Movido al 10
+                elif choice == 10: 
                     baseDeDatos.append({"telefono": "1111111111", "barrio": "Palermo", "calle": "Thames 1234", "piso": "3", "dpto": ["A"], "contrato": "Trimestral", "tratamientos": ["Roedores"], "total": 27000.0, "premium": "Si", "fecha_servicio": "01/08/2026"})
                     baseDeDatos.append({"telefono": "2222222222", "barrio": "Belgrano", "calle": "Cabildo 500", "piso": "2", "dpto": ["B"], "contrato": "Puntual", "tratamientos": ["Todos"], "total": 30000.0, "premium": "Si", "fecha_servicio": "10/09/2026"})
                     baseDeDatos.append({"telefono": "3333333333", "barrio": "Palermo", "calle": "Santa Fe 200", "piso": "1", "dpto": ["C"], "contrato": "Trimestral", "tratamientos": ["Cucarachas", "Hormigas"], "total": 62100.0, "premium": "Si", "fecha_servicio": "15/07/2026"})
