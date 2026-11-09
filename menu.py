@@ -5,12 +5,12 @@ import json
 def menu_art(): 
 
     print(r"""
-  ____              ____            _            
- | __ ) _   _  __ _| __ ) _   _ ___| |_ ___ _ __ 
- |  _ \| | | |/ _` |  _ \| | | / __| __/ _ \ '__|
- | |_) | |_| | (_| | |_) | |_| \__ \ ||  __/ |   
- |____/ \__,_|\__, |____/ \__,_|___/\__\___|_|   
-              |___/                              
+ ____           ____            _             
+| __ ) _   _  __ ঈদের _   _ ___| |_ ___ _ __ 
+|  _ \| | | |/ _` |  _ \| | | / __| __/ _ \ '__|
+| |_) | |_| | (_| | |_) | |_| \__ \ ||  __/ |   
+|____/ \__,_|\__, |____/ \__,_|___/\__\___|_|   
+             |___/                            
 """)
 
 def main_menu():
@@ -29,15 +29,16 @@ def main_menu():
         print("║  [5] Ranking de clientes por facturación                 ║")
         print("║  [6] Alerta de vencimiento de tratamientos               ║")
         print("║  [7] Generar presupuesto rápido                          ║")
-        print("║  [8] Salir del sistema                                   ║")
-        print("║                                                          ║")
+        print("║  [8] Salir del sistema                                   ║") 
+        print("║                                                          ║") 
         print("╚══════════════════════════════════════════════════════════╝")
         menu_choice = input("OPCIÓN DE OPERADOR: ")
         
         if menu_choice.isdigit():
             choice = int(menu_choice)
 
-            if validations.menu_range(1, choice, 9):
+            
+            if validations.menu_range(1, choice, 8):
 
                 if choice == 1:
                     f.registrarClientes()

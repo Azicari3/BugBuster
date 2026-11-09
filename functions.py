@@ -890,3 +890,7 @@ def generarPresupuesto():
 
     presupuesto = armarPresupuesto(tratamientos, unidades)
     mostrarPresupuesto(presupuesto)
+
+
+
+
