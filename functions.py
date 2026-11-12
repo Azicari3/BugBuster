@@ -866,21 +866,8 @@ def alerta_tratamientos_a_vencer():
 
 # ==========================================================================
 #  PRESUPUESTO RAPIDO
-#  Cotiza un servicio sin registrarlo: no toca baseDeDatos ni el archivo JSON.
+#  Cotiza un servicio sin registrarlo: no toca el archivo JSON.
 # ==========================================================================
-
-PRECIOS_TRATAMIENTOS = {
-    "Roedores": 10000,
-    "Cucarachas": 12000,
-    "Hormigas": 11000,
-    "Generales": 20000,
-    "Todos": 30000,
-}
-
-DIAS_VALIDEZ_PRESUPUESTO = 7
-DIAS_ENTRE_APLICACIONES = 30
-
-
 
 def calcularSubtotal(tratamientos):
     """
@@ -890,9 +877,6 @@ def calcularSubtotal(tratamientos):
     """
     precios = list(map(lambda nombre: PRECIOS_TRATAMIENTOS[nombre], tratamientos))
     return sum(precios)
-
-
-
 
 
 def armarPresupuesto(tratamientos, cantidad_unidades):
@@ -923,6 +907,7 @@ def armarPresupuesto(tratamientos, cantidad_unidades):
         "trimestral_por_aplicacion": trimestral_unidad / APLICACIONES_TRIMESTRAL,
     }
 
+
 def mostrarPresupuesto(presupuesto):
     """
     Objetivo: Imprimir en pantalla un presupuesto ya calculado.
@@ -939,7 +924,7 @@ def mostrarPresupuesto(presupuesto):
     print(f" Emitido:       {presupuesto['fecha_emision'].strftime('%d/%m/%Y %H:%M')}")
     print(f" Valido hasta:  {presupuesto['fecha_vencimiento'].strftime('%d/%m/%Y')}"
           f"  ({DIAS_VALIDEZ_PRESUPUESTO} dias)")
-    
+
     print("-" * 66)
     print(f" Tratamientos:  {', '.join(presupuesto['tratamientos'])}")
     print(f" Unidades:      {unidades}")
@@ -963,9 +948,6 @@ def mostrarPresupuesto(presupuesto):
     descuento = round((1 - DESCUENTO_TRIMESTRAL) * 100)
     print(f" Con el trimestral cada aplicacion sale ${ahorro:,.0f} mas barata")
     print(f" ({descuento}% de descuento), pero se abonan {APLICACIONES_TRIMESTRAL} visitas.")
-
-
-   
 
     print("=" * 66)
     print(" Cotizacion informativa: no queda registrada en el sistema.")
@@ -1014,10 +996,6 @@ def pedirTratamientos():
 
     return list(filter(lambda nombre: nombre in elegidos, nombres))
 
-
-
-
-
 def generarPresupuesto():
     """
     Objetivo: Cotizar un servicio al instante comparando las dos modalidades de contrato,
@@ -1037,11 +1015,9 @@ def generarPresupuesto():
     unidades = int(unidades)
 
     tratamientos = pedirTratamientos()
-  
 
     presupuesto = armarPresupuesto(tratamientos, unidades)
     mostrarPresupuesto(presupuesto)
-
 
 
 
