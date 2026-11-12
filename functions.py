@@ -987,7 +987,9 @@ def pedirTratamientos():
             print(f" Agregado: {tratamiento}")
 
         if tratamiento == "Todos":
-            print(" El tratamiento 'Todos' ya cubre a los demas.")
+            elegidos.clear()
+            elegidos.add("Todos")
+            print(" El tratamiento 'Todos' ya cubre y reemplaza a los demas.")
             seguir = "N"
         else:
             seguir = input(" Desea agregar otro tratamiento? (S/N): ").upper()
