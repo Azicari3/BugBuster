@@ -820,22 +820,23 @@ def obtener_lista_vencimientos(contenido, fecha_consulta=None):
     return alertas, telefonos_unicos
 
 
-
 def alerta_tratamientos_a_vencer():
     """
     Objetivo: mostrar los clientes con servicios vencidos a la fecha de hoy.
     Entrada: ninguna (lee client_db.json).
     Salida: ninguna (imprime la tabla).
     """
-    try:
-        with open("client_db.json", "r", encoding="utf-8") as archivo:
-            contenido = json.load(archivo)
-    except (FileNotFoundError, json.JSONDecodeError):
-        print("No se pudo leer el archivo de clientes.")
+    contenido = cargar_base()
+    if contenido is None:
+        print("╔══════════════════════════════════════════════════════════╗")
+        print("║  No se pudo leer el archivo de clientes.                 ║")
+        print("╚══════════════════════════════════════════════════════════╝")
         return
 
     if len(contenido) == 0:
-        print("No hay clientes registrados.")
+        print("╔══════════════════════════════════════════════════════════╗")
+        print("║              NO HAY REGISTROS DE CLIENTES                ║")
+        print("╚══════════════════════════════════════════════════════════╝")
         return
 
     fecha_consulta = datetime.now()
@@ -843,20 +844,23 @@ def alerta_tratamientos_a_vencer():
     alertas, telefonos = obtener_lista_vencimientos(contenido, fecha_consulta)
 
     if not alertas:
-        print(f"\n[✓] Todos los servicios están al día a la fecha {fecha_consulta.strftime('%d/%m/%Y')}.")
+        print("╔══════════════════════════════════════════════════════════╗")
+        print(f"║ Todos los servicios están al día ({fecha_consulta.strftime('%d/%m/%Y')}).           ║")
+        print("╚══════════════════════════════════════════════════════════╝")
     else:
-        print(f"\n[!] Clientes a contactar para renovación ({len(alertas)}):")
-        print("-" * 75)
-        print(f"{'TELÉFONO':<15} | {'DIRECCIÓN':<25} | {'CONTRATO':<12} | {'FECHA':<10} | {'DÍAS':<5}")
-        print("-" * 75)
-
+        print()
+        print("╔═════════════════════════════════════════════════════════════════════════════╗")
+        print(f"║       CLIENTES A CONTACTAR PARA RENOVACIÓN ({len(alertas):02d})                             ║")
+        print("╠════════════════╦═══════════════════════════╦════════════╦════════════╦══════╣")
+        print("║ TELÉFONO       ║ DIRECCIÓN                 ║ CONTRATO   ║ FECHA      ║ DÍAS ║")
+        print("╠════════════════╬═══════════════════════════╬════════════╬════════════╬══════╣")
         for tel, dir_completa, contrato, f_str, dias in alertas:
-            print(f"{tel:<15} | {dir_completa:<25} | {contrato:<12} | {f_str:<10} | {dias} días")
-
-        print("-" * 75)
+            dir_corta = dir_completa[:25]
+            print(f"║ {tel:<14} ║ {dir_corta:<25} ║ {contrato:<10} ║ {f_str:<10} ║ {dias:<4} ║")
+        print("╚════════════════╩═══════════════════════════╩════════════╩════════════╩══════╝")
 
         print("\nListado único de WhatsApp / Teléfonos a llamar:")
-        for t in telefonos:
+        for t in sorted(telefonos):
             print(f" -> {t}")
 
 
