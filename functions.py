@@ -117,10 +117,8 @@ def client_ranking():
         mostrar_error_programa()
         return
 
-    if len(lista) == 0:
-        print("╔══════════════════════════════════════════════════════════╗")
-        print("║              NO HAY REGISTROS DE CLIENTES                ║")
-        print("╚══════════════════════════════════════════════════════════╝")
+    if len(lista) == 0:        # en verEstadisticas, verExtremos, buscar_cliente,
+        mostrar_sin_resultados()  # alerta_tratamientos_a_vencer usá "contenido" en vez de "lista"
         return
 
     ranking = sorted(lista, key=lambda cliente: cliente["charge"], reverse=True)
@@ -166,11 +164,7 @@ def pedir_fecha_inicio():
             fecha = datetime.strptime(fecha_texto, "%d/%m/%Y")
             return fecha.strftime("%d/%m/%Y")
         except ValueError:
-            print("╔══════════════════════════════════════════════════════════╗")
-            print("║                    FORMATO INVÁLIDO                      ║")
-            print("╠══════════════════════════════════════════════════════════╣")
-            print("║  Use DD/MM/AAAA e ingrese una fecha existente.           ║")
-            print("╚══════════════════════════════════════════════════════════╝")
+             mostrar_error("Use DD/MM/AAAA e ingrese una fecha existente.")
 
 
 def seleccionar_tratamientos():
@@ -193,21 +187,13 @@ def seleccionar_tratamientos():
         opcion = input("║ OPCIÓN DE OPERADOR (1-5): ").strip()
 
         if not opcion.isdigit():
-            print("╔══════════════════════════════════════════════════════════╗")
-            print("║                    FORMATO INVÁLIDO                      ║")
-            print("╠══════════════════════════════════════════════════════════╣")
-            print("║  Debe ingresar un número.                                ║")
-            print("╚══════════════════════════════════════════════════════════╝")
+            mostrar_error("Debe ingresar un número.")
             continue
 
         numero_opcion = int(opcion)
 
         if not menu_range(1, numero_opcion, len(nombres)):
-            print("╔══════════════════════════════════════════════════════════╗")
-            print("║                    FORMATO INVÁLIDO                      ║")
-            print("╠══════════════════════════════════════════════════════════╣")
-            print("║  Opción fuera de rango.                                  ║")
-            print("╚══════════════════════════════════════════════════════════╝")
+            mostrar_error("Opción fuera de rango.")
             continue
 
         tratamiento = nombres[numero_opcion - 1]
@@ -220,12 +206,6 @@ def seleccionar_tratamientos():
             print("╚══════════════════════════════════════════════════════════╝")
             break
 
-        if "Todos" in elegidos:
-            print("╔══════════════════════════════════════════════════════════╗")
-            print("║  No se puede combinar individuales con 'Todos'.          ║")
-            print("╚══════════════════════════════════════════════════════════╝")
-            break
-
         if tratamiento in elegidos:
             print(f"║ {tratamiento} ya estaba seleccionado.")
         else:
@@ -233,11 +213,7 @@ def seleccionar_tratamientos():
 
         continuar = input("║ ¿Desea agregar otro tratamiento? (S/N): ").strip().upper()
         while continuar not in ("S", "N"):
-            print("╔══════════════════════════════════════════════════════════╗")
-            print("║                    FORMATO INVÁLIDO                      ║")
-            print("╠══════════════════════════════════════════════════════════╣")
-            print("║  Ingrese S o N.                                          ║")
-            print("╚══════════════════════════════════════════════════════════╝")
+            mostrar_error("Ingrese S o N.")
             continuar = input("║ ¿Desea agregar otro tratamiento? (S/N): ").strip().upper()
 
         if continuar == "N":
@@ -623,11 +599,7 @@ def buscar_cliente():
     except ValueError:
         opcion = -1
     while opcion not in (0, 1, 2, 3, 4):
-        print("╔══════════════════════════════════════════════════════════╗")
-        print("║                    FORMATO INVÁLIDO                      ║")
-        print("╠══════════════════════════════════════════════════════════╣")
-        print("║  Elija una opción existente.                             ║")
-        print("╚══════════════════════════════════════════════════════════╝")
+        mostrar_error("Elija una opción existente.")
         try:
             opcion = int(input("║OPCIÓN OPERADOR: "))
         except ValueError:
@@ -639,7 +611,7 @@ def buscar_cliente():
     if opcion == 1:
         calle_buscada = input("║CALLE: ").strip()
         while not validar_calle(calle_buscada):
-            print("║  La calle no puede estar vacía y debe tener letras.")
+            mostrar_error("La calle no puede estar vacía y debe tener letras.")
             calle_buscada = input("║CALLE: ").strip()
 
         encontrados = [
@@ -651,9 +623,8 @@ def buscar_cliente():
     elif opcion == 2:
         barrio_buscado = input("║BARRIO: ").strip()
         while not solo_letras(barrio_buscado):
-            print("║  EL BARRIO NO PUEDE ESTAR VACIO Y DEBEN SER SOLO LETRAS.")
+            mostrar_error("El barrio es obligatorio y solo puede contener letras.")
             barrio_buscado = input("║BARRIO: ").strip()
-
         encontrados = [
             cliente for cliente in contenido
             if cliente["town"].lower() == barrio_buscado.lower()
@@ -666,11 +637,11 @@ def buscar_cliente():
             try:
                 monto_buscado = float(input("║IMPORTE: "))
                 if monto_buscado <= 0:
-                    print("║EL IMPORTE DEBE SER MAYOR A 0.")
+                    mostrar_error("El importe debe ser mayor a 0.")
                 else:
                     monto_valido = True
             except ValueError:
-                print("║IMPORTE INVÁLIDO. INGRESE SOLO NÚMEROS.")
+                mostrar_error("Importe inválido. Ingrese solo números.")
 
         encontrados = [
             cliente for cliente in contenido
@@ -681,9 +652,8 @@ def buscar_cliente():
     elif opcion == 4:
         telefono_buscado = input("║TELÉFONO: ").strip()
         while not validar_telefono(telefono_buscado):
-            print("║TELÉFONO INVÁLIDO")
+            mostrar_error("El teléfono debe tener 10 dígitos.")
             telefono_buscado = input("║TELÉFONO: ").strip()
-
         encontrados = [
             cliente for cliente in contenido
             if cliente["number"] == telefono_buscado
@@ -737,7 +707,7 @@ def verEstadisticas():
     print("╠═══════════════════════════════════════════════════════════════════════╣")
     print(f"║   PROMEDIO DE GANANCIA: ${promedio():<44,.2f}║")
     print("╠═══════════════════════════════════════════════════════════════════════╣")
-    print(f"║   FACTURACIONES PREMIUN: {premiun_count} == ${premiun_charges:<38,.2f}║")
+    print(f"║   FACTURACIONES PREMIUM: {premiun_count} == ${premiun_charges:<38,.2f}║")
     print("╚═══════════════════════════════════════════════════════════════════════╝")
 
 
@@ -792,12 +762,15 @@ def obtener_lista_vencimientos(contenido, fecha_consulta=None):
 
         try:
             fecha_dt = datetime.strptime(fecha_str, "%d/%m/%Y")
-        except ValueError:
+        except (ValueError, TypeError):
             print(f"║ Aviso: Fecha inválida ignorada para el teléfono {cliente.get('number')}")
             continue
 
         dias_transcurridos = (fecha_consulta - fecha_dt).days
-        limite_dias = 90 if cliente.get("contract") == "Trimestral" else 30
+        if cliente.get("contract") == "Trimestral":
+            limite_dias = DIAS_ENTRE_APLICACIONES * APLICACIONES_TRIMESTRAL
+        else:
+            limite_dias = DIAS_ENTRE_APLICACIONES
 
         if dias_transcurridos >= limite_dias:
             registro_alerta = (
