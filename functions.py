@@ -137,17 +137,120 @@ def client_ranking():
 # ==========================================================================
 #  PRECIO, FECHA Y TRATAMIENTOS
 # ==========================================================================
-
-
 def calcular_precio_final(precio_base, contrato):
     """
     Objetivo: Retornar el precio modificado segun el tipo de contrato.
     El contrato Trimestral cubre 3 aplicaciones y tiene 10% de descuento;
     el Puntual es una sola aplicacion sin descuento.
     """
+    if precio_base < 0:
+        raise ValueError("El precio base no puede ser negativo.")
+
     if contrato == "Trimestral":
         return precio_base * APLICACIONES_TRIMESTRAL * DESCUENTO_TRIMESTRAL
-    return precio_base
+
+    if contrato == "Puntual":
+        return precio_base
+
+    raise ValueError("El tipo de contrato no es valido.")
+
+
+def pedir_fecha_inicio():
+    """
+    Objetivo: Pedir una fecha de inicio valida con formato DD/MM/AAAA.
+    Salida: la fecha como texto DD/MM/AAAA.
+    """
+    while True:
+        fecha_texto = input("║ Fecha de inicio (DD/MM/AAAA): ").strip()
+
+        try:
+            fecha = datetime.strptime(fecha_texto, "%d/%m/%Y")
+            return fecha.strftime("%d/%m/%Y")
+        except ValueError:
+            print("╔══════════════════════════════════════════════════════════╗")
+            print("║                    FORMATO INVÁLIDO                      ║")
+            print("╠══════════════════════════════════════════════════════════╣")
+            print("║  Use DD/MM/AAAA e ingrese una fecha existente.           ║")
+            print("╚══════════════════════════════════════════════════════════╝")
+
+
+def seleccionar_tratamientos():
+    """
+    Objetivo: Elegir tratamientos sin repetidos. 'Todos' es excluyente con el resto.
+    Salida: lista con los nombres de los tratamientos elegidos.
+    """
+    nombres = list(PRECIOS_TRATAMIENTOS.keys())
+    elegidos = set()
+
+    while True:
+        print()
+        print("╔══════════════════════════════════════════════════════════╗")
+        print("║                 SELECCIONE TRATAMIENTO                   ║")
+        print("╠══════════════════════════════════════════════════════════╣")
+        for numero, nombre in enumerate(nombres, start=1):
+            print(f"║ [{numero}] {nombre:<12} ${PRECIOS_TRATAMIENTOS[nombre]:,.0f} por unidad")
+        print("╚══════════════════════════════════════════════════════════╝")
+
+        opcion = input("║ OPCIÓN DE OPERADOR (1-5): ").strip()
+
+        if not opcion.isdigit():
+            print("╔══════════════════════════════════════════════════════════╗")
+            print("║                    FORMATO INVÁLIDO                      ║")
+            print("╠══════════════════════════════════════════════════════════╣")
+            print("║  Debe ingresar un número.                                ║")
+            print("╚══════════════════════════════════════════════════════════╝")
+            continue
+
+        numero_opcion = int(opcion)
+
+        if not menu_range(1, numero_opcion, len(nombres)):
+            print("╔══════════════════════════════════════════════════════════╗")
+            print("║                    FORMATO INVÁLIDO                      ║")
+            print("╠══════════════════════════════════════════════════════════╣")
+            print("║  Opción fuera de rango.                                  ║")
+            print("╚══════════════════════════════════════════════════════════╝")
+            continue
+
+        tratamiento = nombres[numero_opcion - 1]
+
+        if tratamiento == "Todos":
+            elegidos.clear()
+            elegidos.add("Todos")
+            print("╔══════════════════════════════════════════════════════════╗")
+            print("║  'Todos' reemplazó las selecciones anteriores.           ║")
+            print("╚══════════════════════════════════════════════════════════╝")
+            break
+
+        if "Todos" in elegidos:
+            print("╔══════════════════════════════════════════════════════════╗")
+            print("║  No se puede combinar individuales con 'Todos'.          ║")
+            print("╚══════════════════════════════════════════════════════════╝")
+            break
+
+        if tratamiento in elegidos:
+            print(f"║ {tratamiento} ya estaba seleccionado.")
+        else:
+            elegidos.add(tratamiento)
+
+        continuar = input("║ ¿Desea agregar otro tratamiento? (S/N): ").strip().upper()
+        while continuar not in ("S", "N"):
+            print("╔══════════════════════════════════════════════════════════╗")
+            print("║                    FORMATO INVÁLIDO                      ║")
+            print("╠══════════════════════════════════════════════════════════╣")
+            print("║  Ingrese S o N.                                          ║")
+            print("╚══════════════════════════════════════════════════════════╝")
+            continuar = input("║ ¿Desea agregar otro tratamiento? (S/N): ").strip().upper()
+
+        if continuar == "N":
+            break
+
+    return [nombre for nombre in nombres if nombre in elegidos]
+
+
+# ==========================================================================
+#  HISTORIAL EN ARCHIVO DE TEXTO
+# ==========================================================================
+
 def registrarClientes():
     """
     Objetivo: Solicitar datos, calcular costo y agregar registro a la base de datos.
