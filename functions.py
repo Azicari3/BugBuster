@@ -1,12 +1,28 @@
-from functools import reduce
-from validations import menu_range
-from validations import validar_telefono
-from validations import alfabeto
-from validations import solo_letras
 import json
-import menu as m
+import os
 from datetime import datetime, timedelta
-import re
+from functools import reduce
+
+from validations import menu_range, solo_letras, validar_calle, validar_telefono
+
+DIRECTORIO_PROYECTO = os.path.dirname(os.path.abspath(__file__))
+RUTA_BASE = os.path.join(DIRECTORIO_PROYECTO, "client_db.json")
+RUTA_HISTORIAL = os.path.join(DIRECTORIO_PROYECTO, "historial.txt")
+
+APLICACIONES_TRIMESTRAL = 3
+DESCUENTO_TRIMESTRAL = 0.90
+
+PRECIOS_TRATAMIENTOS = {
+    "Roedores": 10000,
+    "Cucarachas": 12000,
+    "Hormigas": 11000,
+    "Generales": 20000,
+    "Todos": 30000,
+}
+
+DIAS_VALIDEZ_PRESUPUESTO = 7
+DIAS_ENTRE_APLICACIONES = 30
+
 def client_ranking():
     '''Objetivo: Ordenar los registros de mayor a menor por precio acumulado y mostrar el ranking.
     Entrada: baseDeDatos — lista principal donde se almacenan todos los registros.
