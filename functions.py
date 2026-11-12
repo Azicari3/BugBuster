@@ -552,7 +552,7 @@ def mostrar_cliente(cliente):
 def mostrar_sin_resultados():
     """Objetivo: Informar que la busqueda no encontro clientes."""
     print("╔══════════════════════════════════════════════════════════════╗")
-    print("║                 NO SE ENCONTRARON REGISTROS                 ║")
+    print("║                 NO SE ENCONTRARON REGISTROS                  ║")
     print("╚══════════════════════════════════════════════════════════════╝")
 
 
