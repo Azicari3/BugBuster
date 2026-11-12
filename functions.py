@@ -357,18 +357,8 @@ def leer_historial_txt():
 #  REGISTRO DE CLIENTES
 # ==========================================================================
 
-def registrarClientes():
-    """
-    Objetivo: Solicitar datos, calcular costo y agregar un unico registro a la base de datos
-    y una linea por tratamiento al historial de texto.
-    """
-    print()
-    print("╔══════════════════════════════════════════════════════════╗")
-    print("║                    REGISTRO DE CLIENTE                   ║")
-    print("╠══════════════════════════════════════════════════════════╣")
-    print("║  Llene los datos a continuación.                         ║")
-    print("╚══════════════════════════════════════════════════════════╝")
-
+def pedir_datos_personales():
+    """Solicita y valida los datos básicos del cliente."""
     telefono = input("║ Teléfono del cliente: ").strip()
     while not validar_telefono(telefono):
         print("╔══════════════════════════════════════════════════════════╗")
@@ -381,8 +371,6 @@ def registrarClientes():
     nombre = input("║ Nombre y apellido o razon social: ").strip()
     while not solo_letras(nombre):
         print("╔══════════════════════════════════════════════════════════╗")
-        print("║                    FORMATO INVÁLIDO                      ║")
-        print("╠══════════════════════════════════════════════════════════╣")
         print("║  El nombre es obligatorio y solo puede contener letras.  ║")
         print("╚══════════════════════════════════════════════════════════╝")
         nombre = input("║ Nombre y apellido o razon social: ").strip()
@@ -390,8 +378,6 @@ def registrarClientes():
     barrio = input("║ Barrio: ").strip()
     while not solo_letras(barrio):
         print("╔══════════════════════════════════════════════════════════╗")
-        print("║                    FORMATO INVÁLIDO                      ║")
-        print("╠══════════════════════════════════════════════════════════╣")
         print("║  El barrio es obligatorio y solo puede contener letras.  ║")
         print("╚══════════════════════════════════════════════════════════╝")
         barrio = input("║ Barrio: ").strip()
@@ -399,66 +385,53 @@ def registrarClientes():
     calle = input("║ Calle: ").strip()
     while not validar_calle(calle):
         print("╔══════════════════════════════════════════════════════════╗")
-        print("║                    FORMATO INVÁLIDO                      ║")
-        print("╠══════════════════════════════════════════════════════════╣")
         print("║  La calle debe contener al menos una letra.              ║")
         print("╚══════════════════════════════════════════════════════════╝")
         calle = input("║ Calle: ").strip()
 
-    print()
-    print("╔══════════════════════════════════════════════════════════╗")
+    return telefono, nombre, barrio, calle
+
+
+def pedir_detalles_domicilio():
+    """Solicita tipo de domicilio y cantidad de unidades."""
+    print("\n╔══════════════════════════════════════════════════════════╗")
     print("║                  TIPO DE DOMICILIO                       ║")
     print("╠══════════════════════════════════════════════════════════╣")
     print("║  [1] Casa                                                ║")
     print("║  [2] Departamento / Propiedad Horizontal                 ║")
     print("╚══════════════════════════════════════════════════════════╝")
     tipo_domicilio = input("║ OPCIÓN DE OPERADOR: ").strip()
+    
     while tipo_domicilio not in ("1", "2"):
-        print("╔══════════════════════════════════════════════════════════╗")
-        print("║                    FORMATO INVÁLIDO                      ║")
-        print("╠══════════════════════════════════════════════════════════╣")
-        print("║  Seleccione 1 o 2.                                       ║")
-        print("╚══════════════════════════════════════════════════════════╝")
+        print("║  FORMATO INVÁLIDO: Seleccione 1 o 2.                     ║")
         tipo_domicilio = input("║ OPCIÓN DE OPERADOR: ").strip()
 
     departamentos = []
-
     if tipo_domicilio == "2":
-        print()
-        print("╔══════════════════════════════════════════════════════════╗")
+        print("\n╔══════════════════════════════════════════════════════════╗")
         print("║                 DATOS DEL DEPARTAMENTO                   ║")
         print("╠══════════════════════════════════════════════════════════╣")
         cantidad_texto = input("║ Cantidad de departamentos: ").strip()
         while not cantidad_texto.isdigit() or int(cantidad_texto) <= 0:
-            print("╔══════════════════════════════════════════════════════════╗")
-            print("║                    FORMATO INVÁLIDO                      ║")
-            print("╠══════════════════════════════════════════════════════════╣")
-            print("║  Ingrese un entero mayor a cero.                         ║")
-            print("╚══════════════════════════════════════════════════════════╝")
+            print("║  FORMATO INVÁLIDO: Ingrese un entero mayor a cero.       ║")
             cantidad_texto = input("║ Cantidad de departamentos: ").strip()
 
         for numero in range(1, int(cantidad_texto) + 1):
-            print()
-            print("╔══════════════════════════════════════════════════════════╗")
+            print(f"\n╔══════════════════════════════════════════════════════════╗")
             print(f"             ---DEPARTAMENTO {numero} DE {cantidad_texto} ---              ")
             print("╠══════════════════════════════════════════════════════════╣")
+            
             piso = input(f"║ Piso del departamento {numero}: ").strip().upper()
             while not piso:
                 print("║ El piso no puede estar vacio                           ║")
                 piso = input(f"║ Piso del departamento {numero}: ").strip().upper()
 
-            departamento = input(
-                f"║ Identificacion del departamento {numero}: "
-            ).strip().upper()
+            departamento = input(f"║ Identificacion del departamento {numero}: ").strip().upper()
             while not departamento:
                 print("║ El departamento no puede estar vacio                   ║")
-                departamento = input(
-                    f"║ Identificacion del departamento {numero}: "
-                ).strip().upper()
+                departamento = input(f"║ Identificacion del departamento {numero}: ").strip().upper()
 
-            # Se agrega solo despues de validar ambas entradas.
             departamentos.append(f"{piso}-{departamento}")
-
         cantidad_unidades = len(departamentos)
     else:
         print("╔══════════════════════════════════════════════════════════╗")
@@ -467,36 +440,50 @@ def registrarClientes():
         departamentos = ["Casa"]
         cantidad_unidades = 1
 
-    print()
-    print("╔══════════════════════════════════════════════════════════╗")
+    return departamentos, cantidad_unidades
+
+
+def pedir_tipo_contrato():
+    """Solicita y valida el tipo de contratación."""
+    print("\n╔══════════════════════════════════════════════════════════╗")
     print("║                    TIPO DE CONTRATACIÓN                  ║")
     print("╠══════════════════════════════════════════════════════════╣")
     print("║  [1] Trimestral (10% Descuento)                          ║")
     print("║  [2] Puntual                                             ║")
-    print("║══════════════════════════════════════════════════════════║")
-    print("║ La contratación trimestral incluye 3 meses de control    ║") 
-    print("║ y fumigación con un 10% de descuento sobre el total.     ║")
-    print("╠══════════════════════════════════════════════════════════╣")
+    print("╚══════════════════════════════════════════════════════════╝")
     opcion_contrato = input("║ OPCIÓN DE OPERADOR: ").strip()
+    
     while opcion_contrato not in ("1", "2"):
-        print("╔══════════════════════════════════════════════════════════╗")
-        print("║                    FORMATO INVÁLIDO                      ║")
-        print("╠══════════════════════════════════════════════════════════╣")
-        print("║  Seleccione 1 o 2.                                       ║")
-        print("╚══════════════════════════════════════════════════════════╝")
+        print("║  FORMATO INVÁLIDO: Seleccione 1 o 2.                     ║")
         opcion_contrato = input("║ OPCIÓN DE OPERADOR: ").strip()
 
-    contrato = "Trimestral" if opcion_contrato == "1" else "Puntual"
+    return "Trimestral" if opcion_contrato == "1" else "Puntual"
+
+
+def registrarClientes():
+    """
+    Objetivo: Orquestar el registro de cliente delegando la carga de datos a 
+    funciones modulares y guardando en JSON y TXT.
+    """
+    print("\n╔══════════════════════════════════════════════════════════╗")
+    print("║                    REGISTRO DE CLIENTE                   ║")
+    print("╠══════════════════════════════════════════════════════════╣")
+    print("║  Llene los datos a continuación.                         ║")
+    print("╚══════════════════════════════════════════════════════════╝")
+
+    # 1. Delegación de responsabilidades (Cumple con Modularización)
+    telefono, nombre, barrio, calle = pedir_datos_personales()
+    departamentos, cantidad_unidades = pedir_detalles_domicilio()
+    contrato = pedir_tipo_contrato()
     fecha_inicio = pedir_fecha_inicio()
     tratamientos = seleccionar_tratamientos()
 
-    subtotal_unidad = sum(
-        PRECIOS_TRATAMIENTOS[tratamiento]
-        for tratamiento in tratamientos
-    )
+    # 2. Cálculos
+    subtotal_unidad = sum(PRECIOS_TRATAMIENTOS[tratamiento] for tratamiento in tratamientos)
     subtotal_general = subtotal_unidad * cantidad_unidades
     precio_final = calcular_precio_final(subtotal_general, contrato)
 
+    # 3. Armado de diccionario de cliente
     cliente = {
         "name": nombre.title(),
         "number": telefono,
@@ -510,29 +497,25 @@ def registrarClientes():
         "date": fecha_inicio,
     }
 
+    # 4. Persistencia en JSON
     clientes = cargar_base()
     if clientes is None:
-        print("╔══════════════════════════════════════════════════════════╗")
-        print("║  Registro cancelado porque no se pudo leer la base.      ║")
-        print("╚══════════════════════════════════════════════════════════╝")
+        print("\n║  Registro cancelado porque no se pudo leer la base JSON. ║")
         return
 
-    
     clientes.append(cliente)
-
     if not guardar_base(clientes):
-        print("╔══════════════════════════════════════════════════════════╗")
-        print("║  No se pudo completar el registro.                       ║")
-        print("╚══════════════════════════════════════════════════════════╝")
+        print("\n║  Error: No se pudo guardar en client_db.json.            ║")
         return
 
+    # 5. Persistencia en TXT
     for tratamiento in tratamientos:
         monto = PRECIOS_TRATAMIENTOS[tratamiento] * cantidad_unidades
         monto = calcular_precio_final(monto, contrato)
         guardar_historial_txt(cliente, tratamiento, monto)
 
-    print()
-    print("╔══════════════════════════════════════════════════════════════╗")
+    # 6. Reporte Final
+    print("\n╔══════════════════════════════════════════════════════════════╗")
     print("║        ////// TRATAMIENTO REGISTRADO CORRECTAMENTE //////    ║")
     print("╠══════════════════════════════════════════════════════════════╣")
     print(f"║ -A nombre de: {cliente['name']:<43}║")
@@ -547,7 +530,6 @@ def registrarClientes():
     print("╠══════════════════════════════════════════════════════════════╣")
     print(f"║ PRECIO FINAL: ARS$ {precio_final:<40,.2f}║")
     print("╚══════════════════════════════════════════════════════════════╝")
-
 
 # ==========================================================================
 #  BUSQUEDA DE CLIENTES
