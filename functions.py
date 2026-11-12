@@ -117,8 +117,8 @@ def client_ranking():
         mostrar_error_programa()
         return
 
-    if len(lista) == 0:        # en verEstadisticas, verExtremos, buscar_cliente,
-        mostrar_sin_resultados()  # alerta_tratamientos_a_vencer usá "contenido" en vez de "lista"
+    if len(lista) == 0:        
+        mostrar_sin_resultados()  
         return
 
     ranking = sorted(lista, key=lambda cliente: cliente["charge"], reverse=True)
@@ -164,7 +164,7 @@ def pedir_fecha_inicio():
             fecha = datetime.strptime(fecha_texto, "%d/%m/%Y")
             return fecha.strftime("%d/%m/%Y")
         except ValueError:
-             mostrar_error("Use DD/MM/AAAA e ingrese una fecha existente.")
+            mostrar_error("Use DD/MM/AAAA e ingrese una fecha existente.")
 
 
 def seleccionar_tratamientos():
@@ -552,7 +552,7 @@ def mostrar_cliente(cliente):
 def mostrar_sin_resultados():
     """Objetivo: Informar que la busqueda no encontro clientes."""
     print("╔══════════════════════════════════════════════════════════════╗")
-    print("║                 NO SE ENCONTRARON CLIENTES                   ║")
+    print("║                 NO SE ENCONTRARON REGISTROS                 ║")
     print("╚══════════════════════════════════════════════════════════════╝")
 
 
@@ -578,10 +578,7 @@ def buscar_cliente():
         return
 
     if len(contenido) == 0:
-        print()
-        print("╔══════════════════════════════════════════════════════════╗")
-        print("║              NO HAY REGISTROS DE CLIENTES                ║")
-        print("╚══════════════════════════════════════════════════════════╝")
+        mostrar_sin_resultados()
         return
 
     print("╔═══════════════════════════════════════════════════════════════╗")
@@ -679,10 +676,8 @@ def verEstadisticas():
         return
 
     if len(contenido) == 0:
-        print("╔══════════════════════════════════════════════════════════╗")
-        print("║              NO HAY REGISTROS DE CLIENTES                ║")
-        print("╚══════════════════════════════════════════════════════════╝")
-        return
+            mostrar_sin_resultados()
+            return
 
     cobros_totales = []
     premiun_count = 0
@@ -723,10 +718,8 @@ def verExtremos():
         return
 
     if len(contenido) == 0:
-        print("╔══════════════════════════════════════════════════════════╗")
-        print("║              NO HAY REGISTROS DE CLIENTES                ║")
-        print("╚══════════════════════════════════════════════════════════╝")
-        return
+            mostrar_sin_resultados()
+            return
 
     facturaciones = []
     for cliente in contenido:
@@ -800,10 +793,8 @@ def alerta_tratamientos_a_vencer():
         return
 
     if len(contenido) == 0:
-        print("╔══════════════════════════════════════════════════════════╗")
-        print("║              NO HAY REGISTROS DE CLIENTES                ║")
-        print("╚══════════════════════════════════════════════════════════╝")
-        return
+            mostrar_sin_resultados()
+            return
 
     fecha_consulta = datetime.now()
 
