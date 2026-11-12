@@ -1,4 +1,48 @@
 [
-
-
+    {
+        "name": "Techint",
+        "number": "1234567890",
+        "town": "Retiro",
+        "street": "Av.Alcorta",
+        "dep": [
+            "1-A",
+            "2-A",
+            "3-A",
+            "4-A",
+            "5-A",
+            "6-A",
+            "7-A",
+            "8-A",
+            "9-A",
+            "10-A",
+            "S-A",
+            "A-A",
+            "13-A",
+            "14-A",
+            "15-A"
+        ],
+        "contract": "Trimestral",
+        "service": [
+            "Todos"
+        ],
+        "type": "Si",
+        "charge": 1215000.0,
+        "date": "12/09/2026"
+    },
+    {
+        "name": "Fvsfaqdf",
+        "number": "1231231231",
+        "town": "St F",
+        "street": "T4Fae",
+        "dep": [
+            "Casa"
+        ],
+        "contract": "Puntual",
+        "service": [
+            "Roedores"
+        ],
+        "type": "No",
+        "charge": 10000,
+        "date": "12/12/2020"
+    }
 ]
