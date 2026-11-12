@@ -1,13 +1,12 @@
 import json
-import os
+
 from datetime import datetime, timedelta
 from functools import reduce
 
 from validations import menu_range, solo_letras, validar_calle, validar_telefono
 
-DIRECTORIO_PROYECTO = os.path.dirname(os.path.abspath(__file__))
-RUTA_BASE = os.path.join(DIRECTORIO_PROYECTO, "client_db.json")
-RUTA_HISTORIAL = os.path.join(DIRECTORIO_PROYECTO, "historial.txt")
+RUTA_BASE = "client_db.json"
+RUTA_HISTORIAL = "historial.txt"
 
 APLICACIONES_TRIMESTRAL = 3
 DESCUENTO_TRIMESTRAL = 0.90
