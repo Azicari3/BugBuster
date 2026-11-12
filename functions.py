@@ -93,46 +93,51 @@ def guardar_base(datos):
         print("╚══════════════════════════════════════════════════════════╝")
         return False
     
+def mostrar_error_programa():
+    """Objetivo: Mostrar el cuadro de error general cuando falla la lectura de la base."""
+    print("╔══════════════════════════════════════════════════════════╗")
+    print("║   |||||||||||||||||ERROR DE PROGRAMA |||||||||||||||||   ║")
+    print("╠══════════════════════════════════════════════════════════╣")
+    print("║  No se pudo leer la base de datos de clientes.           ║")
+    print("║  Revise el archivo client_db.json o pongase en contacto  ║")
+    print("║  con su soporte tecnico.                                 ║")
+    print("╚══════════════════════════════════════════════════════════╝")    
+
+# ==========================================================================
+#  RANKING
+# ==========================================================================
+
 def client_ranking():
-    '''Objetivo: Ordenar los registros de mayor a menor por precio acumulado y mostrar el ranking.
-    Entrada: baseDeDatos — lista principal donde se almacenan todos los registros.
-    '''
-    try:
-        with open("client_db.json", "r", encoding="utf-8") as archivo:
-            lista = json.load(archivo)
+    """
+    Objetivo: Ordenar los registros de mayor a menor por precio acumulado y mostrar el ranking.
+    Entrada: ninguna (lee client_db.json).
+    Salida: ninguno
+    """
+    lista = cargar_base()
+    if lista is None:
+        mostrar_error_programa()
+        return
 
-
-            
-
-        ranking = sorted(lista, key=lambda cliente: cliente["charge"], reverse=True)
-
-        print("╔═══════════════════════════════════════════════════════════════╗")
-        print("║                  RANKING POR FACTURACIÓN                      ║")
-        print("╠═══════════════════════════════════════════════════════════════╣")
-        puesto = 1
-        for cliente in ranking:
-            print(f"║ {puesto:<3}| {cliente['name']:<20}| ARS$ {cliente['charge']:>10}")
-            puesto += 1
-        print("╚═══════════════════════════════════════════════════════════════╝")
-    
-    
-    
-    
-    
-    
-    
-    except (FileNotFoundError,json.JSONDecodeError):
+    if len(lista) == 0:
         print("╔══════════════════════════════════════════════════════════╗")
-        print("║   |||||||||||||||||ERROR DE PROGRAMA |||||||||||||||||   ║")
-        print("╠══════════════════════════════════════════════════════════╣")
-        print("║  Se detectó una corrupción en los archivos del programa. ║")          
-        print("║  Porfavor reinstale el programa o pongase en contacto    ║")
-        print("║  con su soporte técnico.                                 ║")
-        print("╠══════════════════════════════════════════════════════════╣")
+        print("║              NO HAY REGISTROS DE CLIENTES                ║")
+        print("╚══════════════════════════════════════════════════════════╝")
+        return
 
+    ranking = sorted(lista, key=lambda cliente: cliente["charge"], reverse=True)
 
-APLICACIONES_TRIMESTRAL = 3
-DESCUENTO_TRIMESTRAL = 0.90
+    print()
+    print("╔═══════════════════════════════════════════════════════════════╗")
+    print("║                  RANKING POR FACTURACIÓN                      ║")
+    print("╠═══════════════════════════════════════════════════════════════╣")
+    for puesto, cliente in enumerate(ranking, start=1):
+        print(f"║ {puesto:<3}| {cliente['name']:<20}| ARS$ {cliente['charge']:>10,.2f}")
+    print("╚═══════════════════════════════════════════════════════════════╝")
+
+# ==========================================================================
+#  PRECIO, FECHA Y TRATAMIENTOS
+# ==========================================================================
+
 
 def calcular_precio_final(precio_base, contrato):
     """
