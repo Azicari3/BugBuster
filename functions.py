@@ -251,6 +251,112 @@ def seleccionar_tratamientos():
 #  HISTORIAL EN ARCHIVO DE TEXTO
 # ==========================================================================
 
+def guardar_historial_txt(cliente, tratamiento, monto):
+    """
+    Objetivo: Agregar una linea al final de historial.txt.
+    Formato: fecha | telefono | nombre | tratamiento | monto
+    Salida: True si se escribio correctamente, False en caso contrario.
+    """
+    linea = (
+        f"{cliente.get('date', '')} | "
+        f"{cliente.get('number', '')} | "
+        f"{cliente.get('name', 'Sin nombre')} | "
+        f"{tratamiento} | {monto:.2f}\n"
+    )
+
+    try:
+        with open(RUTA_HISTORIAL, "a", encoding="utf-8") as archivo:
+            archivo.write(linea)
+        return True
+    except OSError as error:
+        print("╔══════════════════════════════════════════════════════════╗")
+        print("║                   ERROR DE ESCRITURA                     ║")
+        print("╠══════════════════════════════════════════════════════════╣")
+        print(f"║ No se pudo escribir historial.txt: {error}")
+        print("╚══════════════════════════════════════════════════════════╝")
+        return False
+
+
+def leer_historial_txt():
+    """
+    Objetivo: Leer historial.txt, mostrar los servicios y un resumen
+    (facturacion, tratamientos unicos y cantidad por tratamiento).
+    """
+    try:
+        with open(RUTA_HISTORIAL, "r", encoding="utf-8") as archivo:
+            lineas = [linea.strip() for linea in archivo if linea.strip()]
+    except FileNotFoundError:
+        print("╔══════════════════════════════════════════════════════════╗")
+        print("║  Todavía no existe historial.txt.                        ║")
+        print("╚══════════════════════════════════════════════════════════╝")
+        return
+    except OSError as error:
+        print("╔══════════════════════════════════════════════════════════╗")
+        print("║                   ERROR DE LECTURA                       ║")
+        print("╠══════════════════════════════════════════════════════════╣")
+        print(f"║ No se pudo leer historial.txt: {error}")
+        print("╚══════════════════════════════════════════════════════════╝")
+        return
+
+    if not lineas:
+        print("╔══════════════════════════════════════════════════════════╗")
+        print("║  El historial está vacío.                                ║")
+        print("╚══════════════════════════════════════════════════════════╝")
+        return
+
+    total_facturado = 0.0
+    tratamientos_unicos = set()
+    cantidad_por_tratamiento = {}
+    registros_validos = 0
+
+    print()
+    print("╔═══════════════════════════════════════════════════════════════╗")
+    print("║                   HISTORIAL DE SERVICIOS                      ║")
+    print("╠═══════════════════════════════════════════════════════════════╣")
+
+    for numero, linea in enumerate(lineas, start=1):
+        partes = [parte.strip() for parte in linea.split("|")]
+
+        if len(partes) != 5:
+            print(f"║ Linea {numero} ignorada: formato invalido.")
+            continue
+
+        fecha, telefono, cliente, tratamiento, monto_texto = partes
+
+        try:
+            monto = float(monto_texto)
+        except ValueError:
+            print(f"║ Linea {numero} ignorada: monto invalido.")
+            continue
+
+        registro = (fecha, telefono, cliente, tratamiento, monto)
+        registros_validos += 1
+        total_facturado += monto
+        tratamientos_unicos.add(tratamiento)
+        cantidad_por_tratamiento[tratamiento] = (
+            cantidad_por_tratamiento.get(tratamiento, 0) + 1
+        )
+
+        print(
+            f"║ {numero:02d}. {registro[0]} | {registro[2]:^15} | "
+            f"{registro[3]:^10} | ${registro[4]:,.2f}"
+        )
+
+    print("╠═══════════════════════════════════════════════════════════════╣")
+    print(f"║ Servicios validos: {registros_validos:<41}║")
+    print(f"║ Facturacion historica: ${total_facturado:<35,.2f}║")
+    print(f"║ Tratamientos unicos: {', '.join(sorted(tratamientos_unicos)):<39}║")
+
+    for tratamiento, cantidad in sorted(cantidad_por_tratamiento.items()):
+        print(f"║  - {tratamiento:<15}: {cantidad:<37}║")
+        
+    print("╚═══════════════════════════════════════════════════════════════╝")
+
+
+# ==========================================================================
+#  REGISTRO DE CLIENTES
+# ==========================================================================
+
 def registrarClientes():
     """
     Objetivo: Solicitar datos, calcular costo y agregar registro a la base de datos.
