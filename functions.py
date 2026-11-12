@@ -796,7 +796,7 @@ def obtener_lista_vencimientos(contenido, fecha_consulta=None):
     telefonos_unicos = set()
 
     for cliente in contenido:
-        fecha_str = cliente.get("date", "01/08/2026")
+        fecha_str = cliente.get("date", "")
 
         try:
             fecha_dt = datetime.strptime(fecha_str, "%d/%m/%Y")
@@ -955,50 +955,6 @@ def mostrarPresupuesto(presupuesto):
     print("=" * 66)
 
 
-def pedirTratamientos():
-    """
-    Objetivo: Pedir al usuario los tratamientos a cotizar, sin permitir repetidos.
-    Entrada: ninguna
-    Salida: lista con los nombres de los tratamientos elegidos.
-    """
-    nombres = list(PRECIOS_TRATAMIENTOS.keys())
-    elegidos = set()
-    seguir = "S"
-
-    while seguir == "S":
-        print()
-        print(" Tratamientos disponibles:")
-        numero = 1
-        for nombre in nombres:
-            print(f"   [{numero}] {nombre:<12} ${PRECIOS_TRATAMIENTOS[nombre]:,.0f} por unidad")
-            numero += 1
-
-        opcion = input(" Seleccione un tratamiento (1-5): ")
-        while not (opcion.isdigit() and menu_range(1, int(opcion), len(nombres))):
-            print(" Opcion invalida. Ingrese un numero del 1 al 5.")
-            opcion = input(" Seleccione un tratamiento (1-5): ")
-
-        tratamiento = nombres[int(opcion) - 1]
-
-        if tratamiento in elegidos:
-            print(f" {tratamiento} ya estaba en el presupuesto, no se cobra dos veces.")
-        else:
-            elegidos.add(tratamiento)
-            print(f" Agregado: {tratamiento}")
-
-        if tratamiento == "Todos":
-            elegidos.clear()
-            elegidos.add("Todos")
-            print(" El tratamiento 'Todos' ya cubre y reemplaza a los demas.")
-            seguir = "N"
-        else:
-            seguir = input(" Desea agregar otro tratamiento? (S/N): ").upper()
-            while seguir != "S" and seguir != "N":
-                print(" Opcion invalida. Ingrese S o N.")
-                seguir = input(" Desea agregar otro tratamiento? (S/N): ").upper()
-
-    return list(filter(lambda nombre: nombre in elegidos, nombres))
-
 def generarPresupuesto():
     """
     Objetivo: Cotizar un servicio al instante comparando las dos modalidades de contrato,
@@ -1017,7 +973,7 @@ def generarPresupuesto():
         unidades = input(" Cantidad de unidades a fumigar: ")
     unidades = int(unidades)
 
-    tratamientos = pedirTratamientos()
+    tratamientos = seleccionar_tratamientos()
 
     presupuesto = armarPresupuesto(tratamientos, unidades)
     mostrarPresupuesto(presupuesto)

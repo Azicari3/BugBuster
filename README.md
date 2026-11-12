@@ -89,28 +89,22 @@ se solicita un nuevo ingreso.
 
 ## e. Pruebas unitarias
 
-El archivo test_functions.py debe contener diez pruebas independientes:
+El archivo `test_functions.py` contiene 10 pruebas unitarias distribuidas de la siguiente manera:
 
-Casos validos:
-
-1. Telefono de diez digitos.
-2. Nombre con espacios y acentos.
-3. Precio de contrato puntual.
-4. Precio de contrato trimestral.
-
-Casos invalidos:
-
-5. Telefono con letras o longitud incorrecta.
-6. Texto vacio o compuesto solo por espacios.
-7. Contrato inexistente.
-
-Casos limite:
-
-8. Subtotal de una lista vacia.
-9. Vencimiento exactamente al cumplir treinta dias.
-Caso adicional:
-10. Todos reemplaza los tratamientos seleccionados anteriormente.
-
+* **Casos válidos (4):** 
+  - `prueba_01_precio_trimestral_valido`
+  - `prueba_02_presupuesto_valido`
+  - `prueba_03_vencimientos_validos`
+  - `prueba_04_telefono_valido`
+* **Casos inválidos (3):** 
+  - `prueba_05_nombre_invalido`
+  - `prueba_06_contrato_invalido`
+  - `prueba_07_fechas_invalidas`
+* **Casos límite (2):** 
+  - `prueba_08_precio_cero_limite`
+  - `prueba_09_presupuesto_vacio_limite`
+* **Caso especial (1):** 
+  - `prueba_10_todos_reemplaza_anteriores`
 Ejecucion:
 
 ```bash
