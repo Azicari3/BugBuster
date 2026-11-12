@@ -801,7 +801,8 @@ def obtener_lista_vencimientos(contenido, fecha_consulta=None):
         try:
             fecha_dt = datetime.strptime(fecha_str, "%d/%m/%Y")
         except ValueError:
-            fecha_dt = datetime.now()
+            print(f"║ Aviso: Fecha inválida ignorada para el teléfono {cliente.get('number')}")
+            continue
 
         dias_transcurridos = (fecha_consulta - fecha_dt).days
         limite_dias = 90 if cliente.get("contract") == "Trimestral" else 30
