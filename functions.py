@@ -707,114 +707,81 @@ def buscar_cliente():
 
 def verEstadisticas():
     """
-    Objetivo: Mostrar los totales y promedios cobrados en el día, con el desglose por tipo de contrato y por clientes Premium.
-    Entrada: baseDeDatos — lista principal donde se almacenan todos los registros.
+    Objetivo: Mostrar los totales y promedios cobrados, con el desglose de clientes Premium.
+    Entrada: ninguna (lee client_db.json).
     Salida: ninguno
     """
-    
+    contenido = cargar_base()
+    if contenido is None:
+        mostrar_error_programa()
+        return
+
+    if len(contenido) == 0:
+        print("╔══════════════════════════════════════════════════════════╗")
+        print("║              NO HAY REGISTROS DE CLIENTES                ║")
+        print("╚══════════════════════════════════════════════════════════╝")
+        return
+
     cobros_totales = []
     premiun_count = 0
     premiun_charges = 0
-    try:
-        with open("client_db.json", "r", encoding="utf-8") as archivo:              
-            contenido = json.load(archivo)
 
-        if len(contenido) == 0:
-            print("No hay clientes registrados.")
-            return
-
-        print("╔═══════════════════════════════════════════════════════════════════════╗")
-        print("║                   COBROS REGISTRADOS                                  ║") 
+    print()
+    print("╔═══════════════════════════════════════════════════════════════════════╗")
+    print("║                   COBROS REGISTRADOS                                  ║")
+    print("╠═══════════════════════════════════════════════════════════════════════╣")
+    for cliente in contenido:
+        print(f"║ ${cliente['charge']:<10,.2f} ||| {cliente['name']:<20} ||| {cliente['date']:<22}║")
         print("╠═══════════════════════════════════════════════════════════════════════╣")
-        
-        for cliente in contenido:
-            print(f"║ {cliente['charge']}  ||| {cliente['name']} ||| {cliente['date']}               ")
-            print("╠═══════════════════════════════════════════════════════════════════════╣")
-            cobros_totales.append(cliente['charge'])
-            if cliente['type'] == "Si":
-                premiun_count += 1
-                premiun_charges += cliente['charge']
-        resultado_cobros = reduce((lambda a,b: a+b), cobros_totales, 0)
-        print("╔═══════════════════════════════════════════════════════════════════════╗")
-        print(f"║   GANANCIAS TOTALES: ${resultado_cobros}                              ")
-        print("╠═══════════════════════════════════════════════════════════════════════╣")
+        cobros_totales.append(cliente['charge'])
+        if cliente['type'] == "Si":
+            premiun_count += 1
+            premiun_charges += cliente['charge']
 
-        promedio = lambda: resultado_cobros / len(cobros_totales)
-        
-        print(f"║   PROMEDIO DE GANANCIA: ${promedio()}                              ")
-        print("╠═══════════════════════════════════════════════════════════════════════╣")    
-        print(f"║   FACTURACIONES PREMIUN: {premiun_count} == {premiun_charges}                            ")
-        print("╠═══════════════════════════════════════════════════════════════════════╣")  
+    resultado_cobros = reduce((lambda a, b: a + b), cobros_totales, 0)
+    promedio = lambda: resultado_cobros / len(cobros_totales)
 
-    except (FileNotFoundError, json.JSONDecodeError):
-            print("╔══════════════════════════════════════════════════════════╗")
-            print("║   |||||||||||||||||ERROR DE PROGRAMA |||||||||||||||||   ║")
-            print("╠══════════════════════════════════════════════════════════╣")
-            print("║  Se detectó una corrupción en los archivos del programa. ║")          
-            print("║  Porfavor reinstale el programa o pongase en contacto    ║")
-            print("║  con su soporte técnico.                                 ║")
-            print("╠══════════════════════════════════════════════════════════╣")
-            m.main_menu()
+    print(f"║   GANANCIAS TOTALES: ${resultado_cobros:<47,.2f}║")
+    print("╠═══════════════════════════════════════════════════════════════════════╣")
+    print(f"║   PROMEDIO DE GANANCIA: ${promedio():<44,.2f}║")
+    print("╠═══════════════════════════════════════════════════════════════════════╣")
+    print(f"║   FACTURACIONES PREMIUN: {premiun_count} == ${premiun_charges:<38,.2f}║")
+    print("╚═══════════════════════════════════════════════════════════════════════╝")
 
-
-
-
-
-    
-
-
-
-
-
-
-def mostrarDirecciones(registros):
-    """
-    Objetivo: Mostrar la dirección y el contrato de cada registro de una lista.
-    Entrada: registros — lista de registros a mostrar.
-    Salida: ninguno
-    """
-    for registro in registros:
-        print(f"    {registro['calle']} | Piso {registro['piso']} | Dpto {registro['dpto']} | Barrio: {registro['barrio']} | Contrato: {registro['contrato']}")
 
 def verExtremos():
     """
-    Objetivo: Mostrar el mayor y el menor cobro del día junto con todos los departamentos que alcanzaron esos importes.
-    Entrada: baseDeDatos — lista principal donde se almacenan todos los registros.
+    Objetivo: Mostrar el mayor y el menor cobro registrados.
+    Entrada: ninguna (lee client_db.json).
     Salida: ninguno
     """
-    try:
-        with open("client_db.json", "r", encoding="utf-8") as archivo:
-            
-            contenido = json.load(archivo)
+    contenido = cargar_base()
+    if contenido is None:
+        mostrar_error_programa()
+        return
 
-        if len(contenido) == 0:
-            print("No hay clientes registrados.")
-            return
-
-        facturaciones= []
-        for cliente in contenido:
-            facturaciones.append(cliente['charge'])
-        minimo = min(facturaciones)  
-        maximo= max(facturaciones)   
-
-        print("╔═══════════════════════════════════════════════════════════════════════════════════════╗")
-        print("║                   COBROS REGISTRADOS                                                  ║") 
-        print("╠═══════════════════════════════════════════════════════════════════════════════════════╣")
-        print("╠═══════════════════════════════════════════════════════════════════════════════════════╣")    
-        print(f"║   MAYOR FACTURACIÓN: $ {maximo}         ║║║   MENOR FACTURACIÓN:$ {minimo}            ")
-        print("╠═══════════════════════════════════════════════════════════════════════════════════════╣")  
-
-    except(FileNotFoundError, json.JSONDecodeError):
-        print()
+    if len(contenido) == 0:
         print("╔══════════════════════════════════════════════════════════╗")
-        print("║   |||||||||||||||||ERROR DE PROGRAMA |||||||||||||||||   ║")
-        print("╠══════════════════════════════════════════════════════════╣")
-        print("║  Se detectó una corrupción en los archivos del programa. ║")          
-        print("║  Porfavor reinstale el programa o pongase en contacto    ║")
-        print("║  con su soporte técnico.                                 ║")
-        print("╠══════════════════════════════════════════════════════════╣")
-        m.main_menu()
+        print("║              NO HAY REGISTROS DE CLIENTES                ║")
+        print("╚══════════════════════════════════════════════════════════╝")
+        return
+
+    facturaciones = []
+    for cliente in contenido:
+        facturaciones.append(cliente['charge'])
+    minimo = min(facturaciones)
+    maximo = max(facturaciones)
+
+    print()
+    print("╔═══════════════════════════════════════════════════════════════════════════════════════╗")
+    print("║                                COBROS REGISTRADOS                                     ║")
+    print("╠═══════════════════════════════════════════════════════════════════════════════════════╣")
+    print(f"║ MAYOR FACTURACIÓN: ${maximo:<15,.2f} ║║║  MENOR FACTURACIÓN: ${minimo:<24,.2f}║")
+    print("╚═══════════════════════════════════════════════════════════════════════════════════════╝")
     
+# ==========================================================================
+#  VENCIMIENTOS
+# ==========================================================================
 
 def obtener_lista_vencimientos(contenido, fecha_consulta=None):
     """
