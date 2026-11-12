@@ -1,6 +1,5 @@
-import validations
-import functions as f 
-import json
+import functions as f
+from validations import menu_range
 
 def menu_art(): 
 
@@ -29,7 +28,8 @@ def main_menu():
         print("║  [5] Ranking de clientes por facturación                 ║")
         print("║  [6] Alerta de vencimiento de tratamientos               ║")
         print("║  [7] Generar presupuesto rápido                          ║")
-        print("║  [8] Salir del sistema                                   ║") 
+        print("║  [8] Ver historial de servicios                          ║")
+        print("║  [9] Salir del sistema                                   ║")
         print("║                                                          ║") 
         print("╚══════════════════════════════════════════════════════════╝")
         menu_choice = input("OPCIÓN DE OPERADOR: ")
@@ -38,7 +38,7 @@ def main_menu():
             choice = int(menu_choice)
 
             
-            if validations.menu_range(1, choice, 8):
+            if menu_range(1, choice, 9):
 
                 if choice == 1:
                     f.registrarClientes()
@@ -55,7 +55,9 @@ def main_menu():
                 elif choice == 7:
                     f.generarPresupuesto()
                 elif choice == 8:
-                    print("Cerrando el sistema. ¡Hasta la próxima!")
+                    f.leer_historial_txt()
+                elif choice == 9:
+                    print("Cerrando el sistema. Hasta la proxima.")
                     break
                
             else:

@@ -1,10 +1,14 @@
 import sys
-import menu as m
+import menu
 
-# La consola de Windows usa cp1252 por defecto y no puede imprimir los recuadros
-# del menu (los caracteres Unicode de dibujo de cajas). Sin esto, el programa
-# corta con UnicodeEncodeError apenas muestra el menu principal.
-if hasattr(sys.stdout, "reconfigure"):
-    sys.stdout.reconfigure(encoding="utf-8")
+def configurar_salida():
 
-m.main_menu()
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+
+def main():
+    configurar_salida()
+    menu.main_menu()
+
+if __name__ == "__main__":
+    main()
