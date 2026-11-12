@@ -1,2 +1,138 @@
 # BugBuster
-Trabajo Práctico de Algoritmos y Estructuras de Datos. Herramienta de gestion administrativa para ventas de servicios de fumigación.
+Sistema de gestion administrativa para una empresa de servicios de fumigacion.
+Permite registrar clientes y servicios, realizar busquedas, consultar
+estadisticas, detectar vencimientos, generar presupuestos y mantener
+persistencia mediante JSON y archivos de texto.
+
+## Ejecucion
+
+Requisitos:
+
+- Python 3.10 o superior.
+- No requiere librerias externas.
+- Los archivos del proyecto deben conservarse en la misma carpeta.
+
+Para ejecutar:
+
+```bash
+python main.py
+```
+
+## a. Descripcion de las mejoras
+
+La segunda parte mantiene la problematica original de administracion de
+servicios de fumigacion e incorpora:
+
+1. Persistencia de clientes mediante JSON.
+2. Historial de servicios mediante un archivo de texto.
+3. Lectura y reutilizacion del historial para generar estadisticas.
+4. Busqueda por calle, barrio, importe y telefono.
+5. Ranking de clientes por facturacion.
+6. Estadisticas de cobros y clientes premium.
+7. Facturaciones maximas y minimas.
+8. Alertas de renovacion de tratamientos.
+9. Presupuestos puntuales y trimestrales.
+10. Validacion de nombres, calles, barrios, telefonos y fechas.
+11. Manejo de archivos inexistentes o dañados.
+12. Prevencion de tratamientos duplicados.
+13. Seleccion excluyente del tratamiento Todos.
+14. Separacion entre menu, validaciones y funciones.
+
+Tambien se corrigio la registracion de multiples tratamientos: el cliente se
+guarda una sola vez despues de terminar la seleccion.
+
+## b. Estructuras de datos
+
+### Diccionarios
+
+Los clientes se representan mediante diccionarios porque cada dato posee una
+clave descriptiva: name, number, town, street, dep, contract, service, type,
+charge y date.
+Tambien se utiliza un diccionario para asociar tratamientos con precios.
+
+### Conjuntos
+
+Los conjuntos se utilizan para impedir tratamientos duplicados, obtener
+telefonos unicos y encontrar tratamientos unicos en historial.txt. Se eligio
+set porque garantiza que sus valores no se repitan.
+
+### Tuplas
+
+Las tuplas agrupan datos que no necesitan modificarse, como las alertas de
+vencimiento y los registros temporales leidos desde historial.txt. Tambien se
+usan para retornar alertas y telefonos unicos desde una misma funcion.
+
+## c. Persistencia
+
+client_db.json almacena los datos completos de los clientes. cargar_base()
+recupera la informacion con json.load() y guardar_base() la escribe con
+json.dump(). Los datos se reutilizan en busquedas, estadisticas, ranking,
+extremos y alertas.
+
+historial.txt almacena una linea por tratamiento con fecha, telefono, cliente,
+tratamiento y monto. guardar_historial_txt() agrega registros y
+leer_historial_txt() los reutiliza para calcular facturacion historica,
+tratamientos unicos y cantidades por tratamiento.
+
+## d. Excepciones
+
+Se controlan:
+
+- FileNotFoundError para archivos inexistentes.
+- json.JSONDecodeError para JSON dañado.
+- OSError para problemas de lectura y escritura.
+- ValueError para fechas, montos y contratos invalidos.
+- Estructuras JSON que no contienen una lista.
+
+Las fechas invalidas no se sustituyen silenciosamente: se informa el error y
+se solicita un nuevo ingreso.
+
+## e. Pruebas unitarias
+
+El archivo test_functions.py debe contener diez pruebas independientes:
+
+Casos validos:
+
+1. Telefono de diez digitos.
+2. Nombre con espacios y acentos.
+3. Precio de contrato puntual.
+4. Precio de contrato trimestral.
+
+Casos invalidos:
+
+5. Telefono con letras o longitud incorrecta.
+6. Texto vacio o compuesto solo por espacios.
+7. Contrato inexistente.
+
+Casos limite:
+
+8. Subtotal de una lista vacia.
+9. Vencimiento exactamente al cumplir treinta dias.
+Caso adicional:
+10. Todos reemplaza los tratamientos seleccionados anteriormente.
+
+Ejecucion:
+
+```bash
+python -m unittest test_functions.py
+```
+
+La descripcion de las pruebas no reemplaza el archivo test_functions.py, que
+debe formar parte de la entrega.
+
+## f. Cambios respecto de la Parte 1
+
+La Parte 2 conserva el sistema de administracion de servicios de fumigacion y
+amplia la primera version mediante:
+- persistencia JSON y TXT;
+- recuperacion centralizada de archivos;
+- validaciones mas estrictas;
+- tratamientos sin duplicados;
+- tratamiento Todos excluyente;
+- fechas validadas;
+- estadisticas y ranking;
+- alertas de vencimiento;
+- presupuestos;
+- historial reutilizable;
+- manejo explicito de excepciones;
+- funciones preparadas para pruebas unitarias.
