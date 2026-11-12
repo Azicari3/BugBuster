@@ -355,6 +355,20 @@ def leer_historial_txt():
 # ==========================================================================
 #  REGISTRO DE CLIENTES
 # ==========================================================================
+def mostrar_error(mensaje):
+    """Objetivo: Mostrar el cuadro estándar de FORMATO INVÁLIDO con un mensaje."""
+    print("╔══════════════════════════════════════════════════════════╗")
+    print("║                    FORMATO INVÁLIDO                      ║")
+    print("╠══════════════════════════════════════════════════════════╣")
+    print(f"║  {mensaje:<56}║")
+    print("╚══════════════════════════════════════════════════════════╝")
+
+
+def mostrar_mensaje(mensaje):
+    """Objetivo: Mostrar un aviso del sistema dentro de un cuadro."""
+    print("╔══════════════════════════════════════════════════════════╗")
+    print(f"║  {mensaje:<56}║")
+    print("╚══════════════════════════════════════════════════════════╝")
 
 def pedir_datos_personales():
     """Solicita y valida los datos básicos del cliente."""
