@@ -23,6 +23,76 @@ PRECIOS_TRATAMIENTOS = {
 DIAS_VALIDEZ_PRESUPUESTO = 7
 DIAS_ENTRE_APLICACIONES = 30
 
+# ==========================================================================
+#  PERSISTENCIA JSON
+# ==========================================================================
+
+def cargar_base():
+    """
+    Objetivo: Leer client_db.json de forma segura.
+    Salida: lista de clientes; [] si el archivo no existe; None si no se pudo leer.
+    """
+    try:
+        with open(RUTA_BASE, "r", encoding="utf-8") as archivo:
+            datos = json.load(archivo)
+
+        if not isinstance(datos, list):
+            raise ValueError("client_db.json debe contener una lista.")
+
+        return datos
+
+    except FileNotFoundError:
+        print("╔══════════════════════════════════════════════════════════╗")
+        print("║                   AVISO DEL SISTEMA                      ║")
+        print("╠══════════════════════════════════════════════════════════╣")
+        print("║ No se encontro client_db.json. Se creara uno nuevo.      ║")
+        print("╚══════════════════════════════════════════════════════════╝")
+        return []
+
+    except json.JSONDecodeError as error:
+        print("╔══════════════════════════════════════════════════════════╗")
+        print("║                   ERROR DE LECTURA                       ║")
+        print("╠══════════════════════════════════════════════════════════╣")
+        print("║ client_db.json contiene JSON invalido.                   ║")
+        print(f"║ Detalle: {error}")
+        print("╚══════════════════════════════════════════════════════════╝")
+        return None
+
+    except (OSError, ValueError) as error:
+        print("╔══════════════════════════════════════════════════════════╗")
+        print("║                   ERROR DE SISTEMA                       ║")
+        print("╠══════════════════════════════════════════════════════════╣")
+        print(f"║ No se pudo cargar la base: {error}")
+        print("╚══════════════════════════════════════════════════════════╝")
+        return None
+
+
+def guardar_base(datos):
+    """
+    Objetivo: Guardar la lista de clientes en client_db.json.
+    Salida: True si se guardo correctamente, False en caso contrario.
+    """
+    if not isinstance(datos, list):
+        print("╔══════════════════════════════════════════════════════════╗")
+        print("║                   ERROR INTERNO                          ║")
+        print("╠══════════════════════════════════════════════════════════╣")
+        print("║ Los datos a guardar deben ser una lista.                 ║")
+        print("╚══════════════════════════════════════════════════════════╝")
+        return False
+
+    try:
+        with open(RUTA_BASE, "w", encoding="utf-8") as archivo:
+            json.dump(datos, archivo, indent=4, ensure_ascii=False)
+        return True
+
+    except OSError as error:
+        print("╔══════════════════════════════════════════════════════════╗")
+        print("║                   ERROR DE ESCRITURA                     ║")
+        print("╠══════════════════════════════════════════════════════════╣")
+        print(f"║ No se pudo guardar client_db.json: {error}")
+        print("╚══════════════════════════════════════════════════════════╝")
+        return False
+    
 def client_ranking():
     '''Objetivo: Ordenar los registros de mayor a menor por precio acumulado y mostrar el ranking.
     Entrada: baseDeDatos — lista principal donde se almacenan todos los registros.
