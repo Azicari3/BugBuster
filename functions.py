@@ -555,213 +555,153 @@ def registrarClientes():
 
 
 
+def mostrar_cliente(cliente):
+    """
+    Objetivo: Imprimir la ficha de un cliente encontrado.
+    Entrada: cliente - diccionario con los datos del cliente.
+    """
+    dep = cliente.get("dep", "N/A")
+    if isinstance(dep, list):
+        dep = ", ".join(dep)
+
+    print("╔══════════════════════════════════════════════════════════════╗")
+    print("║                        CLIENTE ENCONTRADO                    ║")
+    print("╠══════════════════════════════════════════════════════════════╣")
+    print(f"║ -A nombre de: {cliente['name']}")
+    print(f"║ -Teléfono: {cliente['number']}")
+    print(f"║ -Barrio: {cliente['town']}")
+    print(f"║ -Calle: {cliente['street']}")
+    print(f"║ -Dpto: {dep}")
+    print(f"║ -Contrato: {cliente['contract']}")
+    print(f"║ -Tratamientos: {', '.join(cliente['service'])}")
+    print(f"║ -Fecha: {cliente['date']}")
+    print(f"║ -Premium: {cliente['type']}")
+    print("╠══════════════════════════════════════════════════════════════╣")
+    print(f"║ PRECIO FINAL: ARS$ {cliente['charge']:,.2f}")
+    print("╚══════════════════════════════════════════════════════════════╝")
+
+
+def mostrar_sin_resultados():
+    """Objetivo: Informar que la busqueda no encontro clientes."""
+    print("╔══════════════════════════════════════════════════════════════╗")
+    print("║                 NO SE ENCONTRARON CLIENTES                   ║")
+    print("╚══════════════════════════════════════════════════════════════╝")
+
+
+def mostrar_resultados(encontrados):
+    """Objetivo: Mostrar una lista de clientes o el aviso de que no hay resultados."""
+    if not encontrados:
+        mostrar_sin_resultados()
+        return
+
+    for cliente in encontrados:
+        mostrar_cliente(cliente)
+
+
 def buscar_cliente():
     """
-    Objetivo: Buscar un cliente por calle/piso/dpto, barrio, monto exacto o teléfono, con opción de agregar servicios.
-    Entrada: baseDeDatos — lista principal donde se almacenan todos los registros.
+    Objetivo: Buscar un cliente por calle, barrio, importe exacto o teléfono.
+    Entrada: ninguna (lee client_db.json).
     Salida: ninguno
     """
+    contenido = cargar_base()
+    if contenido is None:
+        mostrar_error_programa()
+        return
+
+    if len(contenido) == 0:
+        print()
+        print("╔══════════════════════════════════════════════════════════╗")
+        print("║              NO HAY REGISTROS DE CLIENTES                ║")
+        print("╚══════════════════════════════════════════════════════════╝")
+        return
+
+    print("╔═══════════════════════════════════════════════════════════════╗")
+    print("║                 BÚSQUEDA DE CLIENTES                          ║")
+    print("╠═══════════════════════════════════════════════════════════════╣")
+    print("║ [1] Buscar por Calle                                          ║")
+    print("║ [2] Buscar por barrio                                         ║")
+    print("║ [3] Buscar por importe                                        ║")
+    print("║ [4] Buscar por teléfono                                       ║")
+    print("║ [0] Regresar al menú                                          ║")
+    print("╠═══════════════════════════════════════════════════════════════╣")
 
     try:
-        with open("client_db.json", "r", encoding="utf-8") as archivo:
-            
-            contenido = json.load(archivo)
-
-            
-        
-        if len(contenido) == 0:
-            print()
-            print("╔══════════════════════════════════════════════════════════╗")
-            print("║              NO HAY REGISTROS DE CLIENTES                ║")
-            print("╚══════════════════════════════════════════════════════════╝")
-            
-            m.main_menu()
-    
-
-        print("╔═══════════════════════════════════════════════════════════════╗")
-        print("║                 BÚSQUEDA DE CLIENTES                          ║")
-        print("╠═══════════════════════════════════════════════════════════════╣")
-        print("║ [1] Buscar por Calle                                          ║")
-        print("║ [2] Buscar por barrio                                         ║")
-        print("║ [3] Buscar por importe                                        ║")
-        print("║ [4] Buscar por teléfono                                       ║")
-        print("║ [0] Regresar al menú                                          ║")
-        print("╠═══════════════════════════════════════════════════════════════╣")
-
+        opcion = int(input("║OPCIÓN OPERADOR: "))
+    except ValueError:
+        opcion = -1
+    while opcion not in (0, 1, 2, 3, 4):
+        print("╔══════════════════════════════════════════════════════════╗")
+        print("║                    FORMATO INVÁLIDO                      ║")
+        print("╠══════════════════════════════════════════════════════════╣")
+        print("║  Elija una opción existente.                             ║")
+        print("╚══════════════════════════════════════════════════════════╝")
         try:
             opcion = int(input("║OPCIÓN OPERADOR: "))
         except ValueError:
             opcion = -1
-        while opcion not in (0, 1, 2, 3, 4):
-            print("╔══════════════════════════════════════════════════════════╗")
-            print("║                    FORMATO INVÁLIDO                      ║")
-            print("╠══════════════════════════════════════════════════════════╣")
-            print("║  Elija una opción existente.                             ║")
-            print("╚══════════════════════════════════════════════════════════╝")
-            try:
-                opcion = int(input("║OPCIÓN OPERADOR: "))
-            except ValueError:
-                opcion = -1
 
-        if opcion == 0:
-            return
+    if opcion == 0:
+        return
 
-        elif opcion == 1:
+    if opcion == 1:
+        calle_buscada = input("║CALLE: ").strip()
+        while not validar_calle(calle_buscada):
+            print("║  La calle no puede estar vacía y debe tener letras.")
             calle_buscada = input("║CALLE: ").strip()
-            while not re.search(r"[A-Za-zÁÉÍÓÚáéíóúÑñ]", calle_buscada):
-                print("║  La calle no puede estar vacía y debe tener letras.")
-                calle_buscada = input("║CALLE: ").strip()
-    
-            
-            encontrados = 0
-            for cliente in contenido:
-                if cliente["street"].lower() == calle_buscada.lower():
-                    print("╔══════════════════════════════════════════════════════════════╗")
-                    print("║                        CLIENTE ENCONTRADO                    ║")
-                    print("╠══════════════════════════════════════════════════════════════╣")
-                    print(f"║ -A nombre de: {cliente['name']}")
-                    print(f"║ -Teléfono: {cliente['number']}")
-                    print(f"║ -Barrio: {cliente['town']}")
-                    print(f"║ -Calle: {cliente['street']}")
-                    print(f"║ -Dpto: {cliente['dep']}")
-                    print(f"║ -Contrato: {cliente['contract']}")
-                    print(f"║ -Tratamientos: {', '.join(cliente['service'])}")
-                    print(f"║ -Fecha: {cliente['date']}")
-                    print(f"║ -Premium: {cliente['type']}")
-                    print("╠══════════════════════════════════════════════════════════════╣")
-                    print(f"║ PRECIO FINAL: ARS$ {cliente['charge']}")
-                    print("╚══════════════════════════════════════════════════════════════╝")
-                    encontrados += 1
 
-            if encontrados == 0:
-                print("╔══════════════════════════════════════════════════════════════╗")
-                print("║                 NO SE ENCONTRARON CLIENTES                   ║")
-                print("╠══════════════════════════════════════════════════════════════╣")
-                        
-                return
+        encontrados = [
+            cliente for cliente in contenido
+            if cliente["street"].lower() == calle_buscada.lower()
+        ]
+        mostrar_resultados(encontrados)
 
-        
-
-                            
-                            
-
-
-        elif opcion == 2:
+    elif opcion == 2:
+        barrio_buscado = input("║BARRIO: ").strip()
+        while not solo_letras(barrio_buscado):
+            print("║  EL BARRIO NO PUEDE ESTAR VACIO Y DEBEN SER SOLO LETRAS.")
             barrio_buscado = input("║BARRIO: ").strip()
-            while not solo_letras(barrio_buscado) :
-                print("║  EL BARRIO NO PUEDE ESTAR VACIO Y DEBEN SER SOLO LETRAS.")
-                barrio_buscado = input("║BARRIO: ").strip()
 
-            
-            encontrados = 0
-            for cliente in contenido:
-                if cliente["town"].lower() == barrio_buscado.lower():
-                    print("╔══════════════════════════════════════════════════════════════╗")
-                    print("║                        CLIENTE ENCONTRADO                    ║")
-                    print("╠══════════════════════════════════════════════════════════════╣")
-                    print(f"║ -A nombre de: {cliente['name']}")
-                    print(f"║ -Teléfono: {cliente['number']}")
-                    print(f"║ -Barrio: {cliente['town']}")
-                    print(f"║ -Calle: {cliente['street']}")
-                    print(f"║ -Dpto: {cliente['dep']}")
-                    print(f"║ -Contrato: {cliente['contract']}")
-                    print(f"║ -Tratamientos: {', '.join(cliente['service'])}")
-                    print(f"║ -Fecha: {cliente['date']}")
-                    print(f"║ -Premium: {cliente['type']}")
-                    print("╠══════════════════════════════════════════════════════════════╣")
-                    print(f"║ PRECIO FINAL: ARS$ {cliente['charge']}")
-                    print("╚══════════════════════════════════════════════════════════════╝")
-                    encontrados += 1
+        encontrados = [
+            cliente for cliente in contenido
+            if cliente["town"].lower() == barrio_buscado.lower()
+        ]
+        mostrar_resultados(encontrados)
 
-            if encontrados == 0:
-                print("╔══════════════════════════════════════════════════════════════╗")
-                print("║                 NO SE ENCONTRARON CLIENTES                   ║")
-                print("╠══════════════════════════════════════════════════════════════╣")
-                    
-            
+    elif opcion == 3:
+        monto_valido = False
+        while not monto_valido:
+            try:
+                monto_buscado = float(input("║IMPORTE: "))
+                if monto_buscado <= 0:
+                    print("║EL IMPORTE DEBE SER MAYOR A 0.")
+                else:
+                    monto_valido = True
+            except ValueError:
+                print("║IMPORTE INVÁLIDO. INGRESE SOLO NÚMEROS.")
 
+        encontrados = [
+            cliente for cliente in contenido
+            if cliente["charge"] == monto_buscado
+        ]
+        mostrar_resultados(encontrados)
 
-        elif opcion == 3:
-            monto_valido = False
-            while not monto_valido:
-                try:
-                    monto_buscado = float(input("║IMPORTE: "))
-                    if monto_buscado <= 0:
-                        print("║EL IMPORTE DEBE SER MAYOR A 0.")
-                    else:
-                        monto_valido = True
-                except ValueError:
-                    print("║IMPORTE INVÁLIDO. INGRESE SOLO NÚMEROS.")
+    elif opcion == 4:
+        telefono_buscado = input("║TELÉFONO: ").strip()
+        while not validar_telefono(telefono_buscado):
+            print("║TELÉFONO INVÁLIDO")
+            telefono_buscado = input("║TELÉFONO: ").strip()
 
-            
-            encontrados = 0
-            for cliente in contenido:
-                if cliente["charge"] == monto_buscado:
-                    print("╔══════════════════════════════════════════════════════════════╗")
-                    print("║                        CLIENTE ENCONTRADO                    ║")
-                    print("╠══════════════════════════════════════════════════════════════╣")
-                    print(f"║ -A nombre de: {cliente['name']}")
-                    print(f"║ -Teléfono: {cliente['number']}")
-                    print(f"║ -Barrio: {cliente['town']}")
-                    print(f"║ -Calle: {cliente['street']}")
-                    print(f"║ -Dpto: {cliente['dep']}")
-                    print(f"║ -Contrato: {cliente['contract']}")
-                    print(f"║ -Tratamientos: {', '.join(cliente['service'])}")
-                    print(f"║ -Fecha: {cliente['date']}")
-                    print(f"║ -Premium: {cliente['type']}")
-                    print("╠══════════════════════════════════════════════════════════════╣")
-                    print(f"║ PRECIO FINAL: ARS$ {cliente['charge']}")
-                    print("╚══════════════════════════════════════════════════════════════╝")
-                    encontrados += 1
-
-            if encontrados == 0:
-                print("╔══════════════════════════════════════════════════════════════╗")
-                print("║                 NO SE ENCONTRARON CLIENTES                   ║")
-                print("╠══════════════════════════════════════════════════════════════╣")
-
-        elif opcion == 4:
-                telefono_buscado = input("║TELÉFONO: ")
-                while not validar_telefono(telefono_buscado):
-                    print("║TELÉFONO INVÁLIDO")
-                    telefono_buscado = input("║TELÉFONO: ")
-        
-                
-                encontrados = 0
-                for cliente in contenido:
-                    if cliente["number"] == telefono_buscado:
-                        print("╔══════════════════════════════════════════════════════════════╗")
-                        print("║                        CLIENTE ENCONTRADO                    ║")
-                        print("╠══════════════════════════════════════════════════════════════╣")
-                        print(f"║ -A nombre de: {cliente['name']}")
-                        print(f"║ -Teléfono: {cliente['number']}")
-                        print(f"║ -Barrio: {cliente['town']}")
-                        print(f"║ -Calle: {cliente['street']}")
-                        print(f"║ -Dpto: {cliente['dep']}")
-                        print(f"║ -Contrato: {cliente['contract']}")
-                        print(f"║ -Tratamientos: {', '.join(cliente['service'])}")
-                        print(f"║ -Fecha: {cliente['date']}")
-                        print(f"║ -Premium: {cliente['type']}")
-                        print("╠══════════════════════════════════════════════════════════════╣")
-                        print(f"║ PRECIO FINAL: ARS$ {cliente['charge']}")
-                        print("╚══════════════════════════════════════════════════════════════╝")
-                        encontrados += 1
-        
-                if encontrados == 0:
-                    print("╔══════════════════════════════════════════════════════════════╗")
-                    print("║                 NO SE ENCONTRARON CLIENTES                   ║")
-                    print("╠══════════════════════════════════════════════════════════════╣")
-    except (FileNotFoundError, json.JSONDecodeError):
-        print("╔══════════════════════════════════════════════════════════╗")
-        print("║   |||||||||||||||||ERROR DE PROGRAMA |||||||||||||||||   ║")
-        print("╠══════════════════════════════════════════════════════════╣")
-        print("║  Se detectó una corrupción en los archivos del programa. ║")          
-        print("║  Porfavor reinstale el programa o pongase en contacto    ║")
-        print("║  con su soporte técnico.                                 ║")
-        print("╠══════════════════════════════════════════════════════════╣")
-        m.main_menu()
+        encontrados = [
+            cliente for cliente in contenido
+            if cliente["number"] == telefono_buscado
+        ]
+        mostrar_resultados(encontrados)
             
 
-
+# ==========================================================================
+#  ESTADISTICAS Y EXTREMOS
+# ==========================================================================
 
 
 
