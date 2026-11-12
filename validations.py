@@ -1,21 +1,23 @@
 import re
 
+PATRON_TEXTO = r"[a-zA-ZáéíóúüñÁÉÍÓÚÜÑ]+(?:[\s'-][a-zA-ZáéíóúüñÁÉÍÓÚÜÑ]+)*"
+PATRON_CALLE = r".*[a-zA-ZáéíóúüñÁÉÍÓÚÜÑ].*"
 
-alfabeto = (r"^[a-zA-ZáéíóúüñÁÉÍÓÚÜÑ\s]+$")
+def menu_range(minimo, valor, maximo):
+    return minimo <= valor <= maximo
 
-menu_range = lambda a,b,c: a <= b <= c 
 def validar_telefono(telefono):
-    """
-    Objetivo: Validar mediante Expresiones Regulares (RegEx) que el teléfono tenga el formato correcto.
-    """
-    patron = r"^\d{10}$"
-    if re.match(patron, telefono):
-        return True
-    return False
+    telefono = telefono.strip()
+    return re.fullmatch(r"\d{10}", telefono) is not None
 
 def solo_letras(texto):
-    """
-    Objetivo: verificar que un texto tenga solo letras y espacios, y que no esté vacío.
+    texto = texto.strip()
+    if not texto:
+        return False
+    return re.fullmatch(PATRON_TEXTO, texto) is not None
 
-    """
-    return re.match(alfabeto, texto) is not None
+def validar_calle(calle):
+    calle = calle.strip()
+    if not calle:
+        return False
+    return re.fullmatch(PATRON_CALLE, calle) is not None
